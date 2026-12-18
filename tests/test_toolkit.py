@@ -147,3 +147,58 @@ def test_custom_comparison_and_real_audit():
             compare_research([rows[0], dict(rows[1], **change)])
     with pytest.raises(ValueError, match="digest mismatch"):
         compare_research(rows, EvidencePack({"text": "modified"}))
+
+
+@pytest.mark.parametrize(
+    "amount", ["− $5 million", "- $5 million", "USD − 5m", "$- 5m"]
+)
+def test_detached_minus_keeps_sign_and_span(amount):
+    source = "FY2025 net income was $5 million."
+    claim = f"FY2025 net income was {amount}."
+    result = audit_claims(claim, source, quote=source)
+    (finding,) = result["findings"]
+    assert finding["claim"] == claim[slice(*finding["claim_span"])] == amount
+    assert finding["status"] == "discrepancy" and result["review"]
+    negative = "FY2025 net income was -$5 million."
+    assert not audit_claims(claim, negative, quote=negative)["review"]
+
+
+def test_currency_prefix_is_material():
+    source = "FY2025 revenue was AUD 10 million."
+    for code, status in [("CAD", "unit_mismatch"), ("AUD", "match"), ("CHF", "review")]:
+        claim = f"FY2025 revenue was {code} 10 million."
+        result = audit_claims(claim, source, quote=source)
+        assert result["findings"][0]["status"] == status
+        assert result["review"] == (status != "match")
+    unknown = "Revenue was JPY 10 million."
+    assert audit_claims("Revenue was CHF 10 million.", unknown, quote=unknown)["review"]
+
+
+def test_missing_unit_requires_review_without_losing_valid_findings():
+    source = "FY2025 revenue was $10 million. FY2025 operating margin was 18%."
+    for number in ("99", "18", "18.5"):
+        claim = source.replace("18%", number)
+        result = audit_claims(claim, source, quote=source)
+        revenue, margin = result["findings"]
+        assert revenue["status"] == "match"
+        assert margin["metric"] == "operating margin" and margin["claim"] == number
+        assert margin["status"] == "review" and result["review"]
+    control = source + " See page 99. Revenue reference 123. Document ID 987 in 2025."
+    result = audit_claims(control, source, quote=source)
+    assert len(result["findings"]) == 2 and not result["review"]
+
+
+def test_incomplete_figure_alone_triggers_comparison_review():
+    data = sample()
+    data["responses"] = data["responses"][:2]
+    data["evidence"] = {"text": data["evidence"]["text"]}
+    for row in data["responses"]:
+        row["evidence_hash"] = EvidencePack(data["evidence"]).digest
+        row["research"] = row["quote"]
+        row["missing_evidence"] = []
+    assert not run_audit(data)["human_review_required"]
+    row = data["responses"][1]
+    row["research"] = row["research"].replace("18.5%", "99")
+    report = run_audit(data)
+    assert report["human_review_required"]
+    assert report["human_review_reasons"] == ["check_claims_or_citations"]

@@ -22,8 +22,8 @@ _SCALES = {
 }
 _CURRENCY = {"$": "USD", "US$": "USD", "€": "EUR", "£": "GBP"}
 _FIGURE = re.compile(
-    r"(?<![\w$€£+−-])(?<!\d[.,])(?P<sign>[+−-]?)"
-    r"(?:(?P<cur>US\$|\$|USD|EUR|GBP|€|£)\s*(?P<inner>[+−-]?))?"
+    r"(?<![\w$€£+−-])(?<!\d[.,])(?:(?P<sign>[+−-])\s*)?"
+    r"(?:(?P<cur>US\$|\$|USD|EUR|GBP|AUD|CAD|€|£)\s*(?:(?P<inner>[+−-])\s*)?)?"
     r"(?P<num>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(?![.,]\d)"
     r"(?:\s*(?P<unit>percentage points?|ppts?|pp|basis points?|bps?|per cent|percent|%"
     r"|trillion|billion|million|thousand|tn|bn|mn|mm|[bmk]))?(?!\w)",
@@ -31,6 +31,13 @@ _FIGURE = re.compile(
 )
 _METRIC = re.compile(
     r"\b(revenue(?: growth)?|operating margin|earnings(?: per share)?|net income|credit losses)\b",
+    re.IGNORECASE,
+)
+# A bare number needs a direct link to a metric. Exclude intervening page,
+# reference and identifier labels, and never infer a unit from the source.
+_VALUE_CONTEXT = re.compile(
+    r"[\s:=]*(?:(?:was|were|is|are|of|at|stood|reached|totaled|reported|grew|rose|"
+    r"increased|fell|declined|decreased|up|down|by|to|from|approximately|about)\s+)*",
     re.IGNORECASE,
 )
 _PERIOD = re.compile(r"\b(?:Q[1-4]\s+)?(?:FY\s*)?20\d\d\b|\bQ[1-4]\b", re.IGNORECASE)
@@ -59,6 +66,8 @@ def _normalize(match):
     unit = (match["unit"] or "").lower()
     sign = (match["sign"] or match["inner"] or "").replace("−", "-")
     literal = sign + match["num"].replace(",", "")
+    if not unit and not cur:
+        return Decimal(literal), "missing"
     if unit in _SCALES or not unit:
         kind = _CURRENCY.get(cur, cur or "amount")
         power = _SCALES.get(unit, 0)
@@ -80,18 +89,25 @@ def _figures(text):
             r"\b(?:in|for|the|during)\b|[\s,:]", "", prefix, flags=re.IGNORECASE
         )
         for m in _FIGURE.finditer(line):
-            if not (m["unit"] or m["cur"]):
-                continue
             preceding = [metric for metric in metrics if metric.end() <= m.start()]
             last = preceding[-1] if preceding else None
             metric = last.group().lower() if last else ""
             context = line[last.end() if last else 0 : m.start()]
-            up, down = bool(_UP.search(context)), bool(_DOWN.search(context))
             value, unit = _normalize(m)
+            if unit == "missing" and (
+                not last
+                or not _VALUE_CONTEXT.fullmatch(context)
+                or re.fullmatch(r"(?:19|20)\d{2}", m["num"])
+            ):
+                continue
+            up, down = bool(_UP.search(context)), bool(_DOWN.search(context))
             if metric == "revenue" and (up or down) and unit == "percent":
                 metric = "revenue growth"
             uncertain = (
                 qualifier
+                or unit == "missing"
+                # An unrecognized prefix may be a currency, not a generic amount.
+                or (unit == "amount" and not _VALUE_CONTEXT.fullmatch(context))
                 or len(periods) > 1
                 or (up and down)
                 or _UNCERTAIN.search(line)
@@ -125,6 +141,8 @@ def _figures(text):
 
 def _compare(claim, sources):
     candidates = [s for s in sources if s.metric == claim.metric]
+    if claim.unit == "missing":
+        return "review", "Missing financial unit.", None
     if not claim.metric or claim.uncertain:
         return "review", "Check metric, period or interpretation.", None
     if not candidates:
