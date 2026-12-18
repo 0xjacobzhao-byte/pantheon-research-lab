@@ -7,6 +7,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pantheon_lab.demo import run_audit, sample
 
 from app.alibaba_cloud_proof import get_alibaba_proof, get_qwen_config
 from app.comparison import run_comparison
@@ -547,3 +548,10 @@ async def btc_current_posture():
 @app.get("/api/judge/full-demo")
 async def judge_full_demo():
     return build_full_demo()
+
+
+@app.get("/api/research-audit")
+def research_audit():
+    """Compute the synthetic comparison locally without any provider calls."""
+    data = sample()
+    return {**data, "report": run_audit(data)}

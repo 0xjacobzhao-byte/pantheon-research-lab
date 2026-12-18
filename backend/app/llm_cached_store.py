@@ -88,6 +88,8 @@ def _load_overlay(case: dict, provider: LLMProvider) -> ModelOverlay:
     except ValueError:
         coverage = None
 
+    if "evidence_hash" in raw and raw["evidence_hash"] != case.get("evidence_hash"):
+        raise ValueError("Cached evidence identifier differs from case")
     return ModelOverlay(
         provider=provider,
         model=raw.get("model", "(none)"),

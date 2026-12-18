@@ -1,90 +1,108 @@
-# Pantheon Research Lab
+<div align="center">
+  <img src="frontend/public/pantheon.webp" width="64" alt="Pantheon Research" />
+  <h1>Pantheon Research Lab</h1>
+  <strong>Open-source tools for trustworthy financial AI</strong>
+  <p>Verify financial figures · Trace quotations · Compare model reasoning</p>
+</div>
 
-**Compare financial research from multiple language models using the same evidence.**
+<p align="center">
+  <a href="https://github.com/0xjacobzhao-byte/pantheon-research-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/0xjacobzhao-byte/pantheon-research-lab/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="LICENSE">Apache-2.0</a> · Python 3.11 / 3.12 · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[Quick start](#quick-start) · [Bring your own responses](#bring-your-own-responses) · [Explore the code](#explore-the-code) · [Pantheon Research](https://pantheon-research.com/)
+[Quick start](#quick-start) · [Research verification](#research-verification) · [Python API](#python-api) · [Examples](#examples) · [Documentation](docs/verification.md) · [Contributing](#contributing)
 
-> **Open-source scope**  
-> This Apache-2.0 repository contains standalone examples, sample data and research tools. **Pantheon Research’s core research engines, proprietary models, production data pipelines and commercial platform remain closed source.** Lab results do not reproduce the platform’s ratings or forecasts. See the [product overview](https://github.com/0xjacobzhao-byte/pantheon-research-overview) for the production system’s research methodology.
+**A real quotation can sit next to a wrong number.** Run `python examples/research_audit.py` after installation to see how three synthetic responses interpret one financial excerpt. Everything runs locally without keys, inference or a database.
 
-## Where do models disagree?
-
-In the bundled NVDA example, four cached responses describe pricing power as positive. One calls it neutral. The Lab shows the individual verdicts, their supporting notes and the evidence gaps that merit further review.
-
-| Cached case | What to look for |
-| --- | --- |
-| NVDA | Compare pricing power and differences in the risks each response flags. |
-| MA | See why the comparison flags weak evidence even when several verdicts agree. |
-| BTC | Gemini has no generated response. The comparison preserves that gap and excludes it from factor comparisons. |
-
-These are historical demonstration fixtures. Model agreement measures consistency only. It cannot establish accuracy, investment performance or a provider ranking.
+The Lab runs independently. [Pantheon Research](https://pantheon-research.com/) keeps its investment engines, models, scoring policies, production pipelines and commercial platform closed source. The Lab does not reproduce its ratings, decisions or forecasts. [Product overview](https://github.com/0xjacobzhao-byte/pantheon-research-overview)
 
 ## Quick start
 
-### Python only
+Use Python 3.11 or 3.12. From a terminal on macOS or Linux, install from the clone.
 
-Use Python 3.11 or 3.12. The comparison runs locally with Pydantic and the bundled JSON files. No API keys, server or paid inference required.
-
-```bash
+```sh
 git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
-cd pantheon-research-lab/backend
+cd pantheon-research-lab
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "pydantic>=2.10,<3"
-python compare.py --case NVDA
+python -m pip install -e .
+python examples/research_audit.py
 ```
 
-Try `--case MA` or `--case BTC`. The JSON report includes provider states, factor disagreements, risk flags, missing evidence and reasons for human review. For NVDA, look for `low_agreement` and `material_risk_disagreement`.
-
-### Interactive workspace
-
-From the repository root, run Docker Compose with support for optional environment files. Leave the optional `.env` absent for the default sample experience.
-
-```bash
-docker compose up --build
+```text
+Model B · citation anchored
+  revenue growth  21.3% vs 12.3%  discrepancy
+  operating margin  18.5% vs 18.5%  match
+Model C · citation not_found
 ```
 
-Open [the workspace](http://localhost:5173) and choose **Five-Model LLM**. Compare cached Claude, ChatGPT, Gemini, DeepSeek and Qwen examples. The separate Qwen and DeepSeek live integrations require configuration and may incur provider charges.
+## Research verification
 
-[Local API docs](http://localhost:8000/docs) · [NVDA comparison JSON](http://localhost:8000/api/llm/comparison/NVDA) · [Available cases](http://localhost:8000/api/llm/cases)
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/audit-mobile.png" />
+  <img src="assets/research-audit.png" alt="The local audit highlights the source quotation, a matching digest and Model B’s revenue discrepancy of 21.3% versus 12.3%. Operating margin matches at 18.5%." />
+</picture>
 
-## Bring your own responses
+Model B quotes the source exactly and misstates revenue growth. Model C gets both figures right but supplies a quotation the Lab cannot find. The models also disagree on business quality, and the excerpt lacks a segment breakdown. Each finding calls for a different follow-up.
 
-From `backend/`, export a working input file, then replace its entries with your own structured responses.
+## Python API
 
-```bash
-python -c 'import json; from app.llm_cockpit import get_case; print(json.dumps(get_case("NVDA")["overlays"], indent=2))' > responses.json
-python compare.py --file responses.json
+```python
+from pantheon_lab import EvidencePack, audit_claims, bind_quote, compare_research
+from pantheon_lab.demo import sample
+
+data = sample()
+pack = EvidencePack(data["evidence"])
+text = pack.payload["text"]
+response = data["responses"][1]
+
+print(pack.verify(response["evidence_hash"]))  # matched
+print(bind_quote(text, response["quote"]).span)  # (0, 70)
+checks = audit_claims(response["research"], text, quote=response["quote"])
+print([item["status"] for item in checks["findings"]])  # ['discrepancy', 'match']
+report = compare_research(data["responses"], evidence=pack)
+print(report["disagreement_matrix"][0]["factor"])  # business_quality
 ```
 
-Use one [ModelOverlay](backend/app/llm_schema.py) per supported provider. Supply at least two usable responses with the same market, ticker and evidence hash. The importer compares the supplied identifiers. It cannot independently verify that a provider saw the underlying evidence. Keep private inputs local.
+| Runnable example | What it checks | What still needs review |
+| --- | --- | --- |
+| [Evidence integrity](examples/verify_evidence.py) | Recompute a versioned JSON digest, inspect missing fields and age | Authenticity and delivery to each model |
+| [Citation binding](examples/verify_citations.py) | Locate one whole quotation and recover the original characters | Whether the passage supports the interpretation |
+| [Financial figures](examples/verify_financial_claims.py) | Compare signed values, units, metrics and explicit periods in short English excerpts | Issuer identity, implied periods, causality and derived calculations |
+| [Model comparison](examples/compare_models.py) | Compare factor verdicts, confidence spread, risk flags and evidence gaps | Accuracy and calibration. Agreement alone cannot rank models |
 
-## Explore the code
+## Examples
 
-| Component | Start here |
-| --- | --- |
-| Evidence packs | [Canonical JSON and SHA-256 hashing](backend/app/evidence_pack.py) |
-| Model comparison | [Agreement, disagreement and risk flags](backend/app/llm_five_model_comparison.py) |
-| Data lineage | [Trace a source through the sample research workflow](docs/data_lineage.md) |
-| Macro risk | [Explore a rule-based regime example](docs/macro_risk_budget.md) |
-| Research validation | [Inspect readiness and missing outcomes](docs/research_ops_validation.md) |
-| Paper gateway | [Review a simulated order flow](docs/paper_gateway.md) |
+**Bring your own responses.** Export the synthetic template, edit the model fields locally, then generate a deterministic report. Preserve the original evidence identifiers. See the [input contract and limits](docs/verification.md) before changing the source.
+
+```sh
+python examples/research_audit.py --template > bundle.json
+python examples/research_audit.py --file bundle.json --json > report.json
+```
+
+**Explore cached responses.** From the repository root, run `python backend/compare.py --case NVDA`. Try `MA` for weak evidence and `BTC` for an unavailable response. The Lab recomputes the NVDA and MA sample hashes. BTC has only a reported identifier. These historical fixtures illustrate behavior and carry no benchmark claims.
+
+**Open the optional workspace.** Run `docker compose up --build` with recent Docker Compose and no `.env`. Open [the local workspace](http://localhost:5173) to inspect citations, switch responses or export JSON. Choose **Five models** for the cached cases or **Examples** for other research workflows. For native development see [backend](backend/README.md) and [frontend](frontend/README.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    E[Evidence JSON] --> H[Recompute digest]
+    R[Model responses] --> H
+    H -->|Identifiers match| C[Factor comparison]
+    H -->|Source text available| Q[Quote spans]
+    H -->|Source text available| F[Financial figures]
+    Q --> A[Review findings]
+    F --> A
+    C --> A
+    A --> O[Python / JSON / workspace]
+```
+
+Pantheon Research contributed the quotation boundaries and JSON hashing primitives. The Lab adapts financial figure normalization with stricter signed decimal checks and reuses its original comparison engine. Aster Works and Models A–C are educational inventions. See [verification details](docs/verification.md) and the separate [Pantheon Research architecture](https://github.com/0xjacobzhao-byte/pantheon-research-overview).
 
 ## Contributing
 
-A good first contribution is a small, redistributable fixture that exposes a comparison edge case. Include the expected behavior and a focused test. Keep API keys, customer information and licensed datasets out of commits.
+Start with a number format, citation edge case, redistributable fixture, model adapter or report improvement. Include a focused test and explain what the check cannot infer. After the editable install, run `python -m pip install pytest` and `python -m pytest -q tests`. For web changes run the [backend](backend/README.md) and [frontend](frontend/README.md) checks too. Keep private inputs, credentials and licensed datasets out of commits.
 
-Run the relevant checks from the repository root.
-
-```bash
-(cd backend && python -m pip install -r requirements.txt && python -m pytest -q)
-(cd frontend && npm ci && npm test -- --run && npm run build)
-```
-
-## Project history and license
-
-Originally developed for [BUIDL Quests 2026](https://github.com/0xjacobzhao-byte/pantheon-research-lab/tree/d696c50391b2322239f654cdebd2e6eebefe1267). The linked revision preserves the original submission materials. Legacy competition-specific API paths remain for compatibility.
-
-[Apache-2.0](LICENSE) · [Jacob Zhao](https://github.com/0xjacobzhao-byte) · [X](https://x.com/0xjacobzhao)
-
-For research and education only. Simulations do not place live orders.
+[Apache-2.0](LICENSE) · Founded by [Jacob Zhao](https://github.com/0xjacobzhao-byte) · Research and education only.

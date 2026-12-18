@@ -48,3 +48,7 @@ docker-compose.override.yml
 # Data (keep sample JSON, exclude real data)
 data/real_*
 data/private_*
+
+# Local inputs and reports from the README
+/bundle.json
+/report.json

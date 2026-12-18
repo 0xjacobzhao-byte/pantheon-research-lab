@@ -4,20 +4,15 @@ import json
 from pathlib import Path
 
 from app.llm_cockpit import get_comparison
-from app.llm_five_model_comparison import build_comparison
-from app.llm_schema import ModelOverlay
+from pantheon_lab import compare_research
+from pantheon_lab.evidence import load_json
 
 
 def compare_file(path):
-    rows = json.loads(path.read_text(encoding="utf-8"))
+    rows = load_json(path)
     if not isinstance(rows, list) or len(rows) < 2:
         raise ValueError("Expected a JSON array with at least two responses")
-    models = [ModelOverlay.model_validate(row) for row in rows]
-    if len({m.provider for m in models}) != len(models):
-        raise ValueError("Use one response per provider")
-    if len({(m.market, m.ticker, m.evidence_hash) for m in models}) != 1 or not models[0].evidence_hash:
-        raise ValueError("Use one market, ticker and shared evidence hash")
-    result = build_comparison(models)
+    result = compare_research(rows)
     if len(result["comparable_providers"]) < 2:
         raise ValueError("At least two usable responses are required")
     result["note"] = "Local comparison of supplied responses. Evidence identifiers are self-reported."

@@ -1,15 +1,8 @@
-"""Build a provenance-committed evidence pack from raw equity evidence.
-
-The evidence hash lets a judge (or a downstream store) verify that a given
-comparison was produced against a specific, unmodified evidence pack — the same
-integrity discipline the private production system uses, reduced to a
-self-contained, secret-free form.
-"""
+"""Legacy evidence envelopes and source labels."""
 
 from __future__ import annotations
 
-import hashlib
-import json
+from pantheon_lab.evidence import canonical_json, EvidencePack as JsonPack
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -23,18 +16,11 @@ from .schemas.evidence import (
 
 def canonical_evidence_json(evidence: EquityEvidence) -> str:
     """Deterministic JSON for hashing — sorted keys, no insignificant whitespace."""
-    return json.dumps(
-        evidence.model_dump(),
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=True,
-    )
+    return canonical_json(evidence.model_dump(), EVIDENCE_SCHEMA_VERSION).decode()
 
 
 def compute_evidence_hash(evidence: EquityEvidence) -> str:
-    """Return ``sha256:<hex>`` over the canonical evidence JSON."""
-    digest = hashlib.sha256(canonical_evidence_json(evidence).encode("utf-8")).hexdigest()
-    return f"sha256:{digest}"
+    return JsonPack(evidence.model_dump(), format=EVIDENCE_SCHEMA_VERSION).digest
 
 
 def _build_sources(as_of: str) -> list[EvidenceSource]:

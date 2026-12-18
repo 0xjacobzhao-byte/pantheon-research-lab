@@ -1,3 +1,4 @@
+import ResearchAudit from "./ResearchAudit";
 import { useState, useEffect, useCallback } from "react";
 import {
   fetchProject,
@@ -44,6 +45,7 @@ import BtcThreeLayerStack from "./components/btc/BtcThreeLayerStack";
 const TICKERS = ["MA", "NVDA"];
 
 type TabId =
+  | "audit"
   | "overview"
   | "llm"
   | "macro"
@@ -53,8 +55,7 @@ type TabId =
   | "btc";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "llm", label: "Five-Model LLM" },
+  { id: "overview", label: "Equity samples" },
   { id: "macro", label: "Macro Risk" },
   { id: "research-ops", label: "Research Ops" },
   { id: "data-lineage", label: "Data Lineage" },
@@ -78,9 +79,10 @@ function App() {
   const [tickerProfile, setTickerProfile] = useState<TickerProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [activeTab, setActiveTab] = useState<TabId>("audit");
 
   useEffect(() => {
+    if (activeTab !== "overview") return;
     fetchProject().then(setProject).catch(() => {});
     fetchDemoFlow().then(setDemoFlow).catch(() => {});
     fetchQwenConfig().then(setQwenCfg).catch(() => {});
@@ -91,7 +93,7 @@ function App() {
     fetchMacroMini().then(setMacro).catch(() => {});
     fetchMarketPulseMini().then(setMarketPulse).catch(() => {});
     fetchFiccMini().then(setFicc).catch(() => {});
-  }, []);
+  }, [activeTab]);
 
   const handleCompare = useCallback(async () => {
     if (!selected) return;
@@ -115,32 +117,23 @@ function App() {
   const ev = comparison?.evidence;
 
   return (
-    <div className="app">
-      <header className="hero">
-        <h1>Pantheon Research Lab</h1>
-        <p className="subtitle">
-          Compare model responses, trace evidence and explore sample research workflows.
-          Pantheon Research’s core research engines and production platform remain closed source.
-        </p>
-        {project && (
-          <p className="demo-mode">
-            Mode: {project.demo_mode} · v{project.version}
-          </p>
-        )}
+    <div className={activeTab === "audit" ? "lab light" : "lab"}>
+      <header className="mast">
+        <div>
+          <h1><img src="/pantheon.webp" alt="" />Pantheon Research Lab</h1>
+          <nav data-testid="main-nav" aria-label="Research tools">
+            <button aria-pressed={activeTab === "audit"} onClick={() => setActiveTab("audit")}>Research audit</button>
+            <button aria-pressed={activeTab === "llm"} onClick={() => setActiveTab("llm")}>Five models</button>
+            <select aria-label="More examples" value={TABS.some(t => t.id === activeTab) ? activeTab : ""}
+              onChange={e => setActiveTab(e.target.value as TabId)}>
+              <option disabled value="">Examples</option>
+              {TABS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+            </select>
+          </nav>
+        </div>
       </header>
-
-      <nav className="main-nav" data-testid="main-nav">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className={`nav-tab ${activeTab === t.id ? "active" : ""}`}
-            onClick={() => setActiveTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
+      <main className="app">
+      {activeTab === "audit" && <ResearchAudit />}
       {activeTab === "llm" && <FiveModelResearchCockpit />}
       {activeTab === "macro" && <MacroRiskContextPanel />}
       {activeTab === "research-ops" && <ResearchOpsConsole />}
@@ -352,6 +345,7 @@ function App() {
           </a>
         </p>
       </footer>
+      </main>
     </div>
   );
 }

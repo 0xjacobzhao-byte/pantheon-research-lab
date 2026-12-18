@@ -5,7 +5,9 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from .llm_cached_store import load_case_overlays, load_cases
-from .llm_five_model_comparison import build_agreement_matrix, build_comparison
+from pantheon_lab import EvidencePack, compare_research
+from .sample_loader import load_evidence, list_available_tickers
+from .schemas.evidence import EVIDENCE_SCHEMA_VERSION
 
 
 def get_cases() -> dict[str, Any]:
@@ -39,14 +41,17 @@ def get_comparison(case_id: str) -> Optional[dict[str, Any]]:
     bundle = load_case_overlays(case_id)
     if bundle is None:
         return None
-    comparison = build_comparison(bundle["overlays"])
+    ticker = bundle["case"]["ticker"]
+    pack = None
+    if ticker in list_available_tickers():
+        pack = EvidencePack(load_evidence(ticker).model_dump(), format=EVIDENCE_SCHEMA_VERSION)
+    comparison = compare_research(bundle["overlays"], pack)
     comparison["case"] = bundle["case"]
     return comparison
 
 
 def get_agreement(case_id: str) -> Optional[dict[str, Any]]:
-    bundle = load_case_overlays(case_id)
-    if bundle is None:
+    result = get_comparison(case_id)
+    if result is None:
         return None
-    matrix = build_agreement_matrix(bundle["overlays"])
-    return {"case": bundle["case"], "agreement_matrix": matrix}
+    return {"case": result["case"], "agreement_matrix": result["agreement_matrix"]}
