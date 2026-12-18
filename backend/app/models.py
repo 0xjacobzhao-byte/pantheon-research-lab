@@ -238,7 +238,7 @@ class ProjectInfo(BaseModel):
         "Open-source financial AI examples. Pantheon Research core models remain closed source."
     )
     author: str = "Jacob Zhao"
-    github: str = "https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026"
+    github: str = "https://github.com/0xjacobzhao-byte/pantheon-research-lab"
     license: str = "Apache-2.0"
     version: str = "1.0.0"
     demo_mode: str = "offline"

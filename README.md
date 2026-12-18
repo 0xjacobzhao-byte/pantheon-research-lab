@@ -26,7 +26,7 @@ These are historical demonstration fixtures. Model agreement measures consistenc
 Use Python 3.11 or 3.12. The comparison runs locally with Pydantic and the bundled JSON files. No API keys, server or paid inference required.
 
 ```bash
-git clone https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026.git pantheon-research-lab
+git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
 cd pantheon-research-lab/backend
 python -m venv .venv
 source .venv/bin/activate
@@ -83,7 +83,7 @@ Run the relevant checks from the repository root.
 
 ## Project history and license
 
-Originally developed for [BUIDL Quests 2026](https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026/tree/d696c50391b2322239f654cdebd2e6eebefe1267). The linked revision preserves the original submission materials. Legacy competition-specific API paths remain for compatibility.
+Originally developed for [BUIDL Quests 2026](https://github.com/0xjacobzhao-byte/pantheon-research-lab/tree/d696c50391b2322239f654cdebd2e6eebefe1267). The linked revision preserves the original submission materials. Legacy competition-specific API paths remain for compatibility.
 
 [Apache-2.0](LICENSE) · [Jacob Zhao](https://github.com/0xjacobzhao-byte) · [X](https://x.com/0xjacobzhao)
 

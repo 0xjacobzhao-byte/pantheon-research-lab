@@ -344,7 +344,7 @@ function App() {
         <p>
           Apache-2.0 · Pantheon Research Lab ·{" "}
           <a
-            href="https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026"
+            href="https://github.com/0xjacobzhao-byte/pantheon-research-lab"
             target="_blank"
             rel="noopener noreferrer"
           >
