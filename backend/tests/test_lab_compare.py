@@ -31,3 +31,10 @@ class LabComparisonTests(unittest.TestCase):
         ]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.replay([first, {**second, **change}])
+
+
+def test_cached_binding_matches_legacy_evidence():
+    for case in ("NVDA", "MA", "BTC"):
+        report = get_comparison(case)
+        assert report["evidence_status"] == ("self_reported" if case == "BTC" else "recomputed")
+        assert report["evidence_hash"] == report["case"]["evidence_hash"]

@@ -23,6 +23,12 @@ jobs:
         working-directory: backend
         run: python -m pytest -q
 
+      - name: Exercise the standalone package
+        run: |
+          python -m pip install -e .
+          python -m pytest -q tests
+          python examples/research_audit.py --json
+
   frontend-build:
     runs-on: ubuntu-latest
     steps:

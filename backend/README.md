@@ -1,65 +1,14 @@
-# Backend — Pantheon Research (BUIDL_QUESTS 2026)
+# Pantheon Research Lab API
 
-FastAPI backend that orchestrates dual-LLM qualitative equity analysis with agreement scoring, tone classification, and divergence detection.
+The [standalone package](../README.md#quick-start) works without FastAPI. For the optional web workspace, run these commands from the repository root in a Python 3.11 or 3.12 virtual environment.
 
-## Endpoints
-
-| Method | Path                              | Description                                       |
-|--------|-----------------------------------|---------------------------------------------------|
-| GET    | `/`                               | Root info                                         |
-| GET    | `/health`                         | Health check                                      |
-| GET    | `/api/project`                    | Project metadata                                  |
-| GET    | `/api/evidence/{ticker}`          | Get equity evidence data for a ticker             |
-| GET    | `/api/overlay/qwen/{ticker}`      | Run Qwen Cloud qualitative overlay                |
-| GET    | `/api/overlay/deepseek/{ticker}`  | Run DeepSeek qualitative overlay                  |
-| GET    | `/api/comparison/{ticker}`        | Full dual-provider comparison with agreement score|
-| GET    | `/api/demo-flow`                  | Demo flow steps                                   |
-| GET    | `/api/alibaba/proof`              | Alibaba Cloud deployment proof                    |
-| GET    | `/api/alibaba/qwen-config`        | Qwen / DashScope configuration                    |
-
-## Running
-
-```bash
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+```sh
+cd backend
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m uvicorn main:app --reload --port 8100
 ```
 
-## Environment Variables
+Start the [frontend](../frontend/README.md) in a separate terminal. The API serves [OpenAPI docs](http://127.0.0.1:8100/docs), [the synthetic audit](http://127.0.0.1:8100/api/research-audit) and [cached cases](http://127.0.0.1:8100/api/llm/cases). From the repository root run `BASE=http://127.0.0.1:8100 bash scripts/judge_smoke.sh` with curl and jq for historical endpoint checks.
 
-| Variable           | Description                        | Default     |
-|--------------------|------------------------------------|-------------|
-| DASHSCOPE_API_KEY  | Alibaba Cloud DashScope API key    | (optional)  |
-| DEEPSEEK_API_KEY   | DeepSeek API key                   | (optional)  |
-| DEMO_MODE          | `offline` for sample data, `live`  | `offline`   |
-| QWEN_MODEL         | Qwen model override                 | `qwen-plus` |
-| DEEPSEEK_MODEL     | DeepSeek model override             | `deepseek-chat` |
-
-In offline mode (default), no API keys are needed. The app uses bundled sample data in `../data/`.
-
-## Modules
-
-- `main.py` — FastAPI app, route definitions, CORS
-- `app/models.py` — Pydantic data models (EquityEvidence, OverlayAssessment, QualitativeOverlay, ComparisonResult)
-- `app/sample_loader.py` — Load sample evidence data from `data/`
-- `app/qwen_overlay.py` — Qwen Cloud (DashScope) integration
-- `app/deepseek_overlay.py` — DeepSeek integration
-- `app/comparison.py` — Tone classification, divergence detection, agreement scoring, full comparison
-- `app/alibaba_cloud_proof.py` — Alibaba Cloud deployment proof endpoints
-
-## Comparison Fields
-
-Each overlay produces these structured assessment fields:
-
-- `business_quality`
-- `moat`
-- `pricing_power`
-- `capital_allocation`
-- `red_flags`
-- `confidence` (0–1)
-- `missing_evidence` (list)
-
-## Tests
-
-```bash
-python -m pytest
-```
+Leave `.env` absent for offline samples. The older Qwen and DeepSeek integrations can incur charges when configured for live operation. The research audit uses no provider calls.

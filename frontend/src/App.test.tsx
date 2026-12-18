@@ -43,9 +43,12 @@ vi.mock("./components/btc/BtcThreeLayerStack", () => ({
   default: () => <div data-testid="view-btc">btc</div>,
 }));
 
+vi.mock("./ResearchAudit", () => ({ default: () => <div data-testid="audit" /> }));
+
 const TAB_LABELS = [
-  "Overview",
-  "Five-Model LLM",
+  "Research audit",
+  "Equity samples",
+  "Five models",
   "Macro Risk",
   "Research Ops",
   "Data Lineage",
@@ -54,29 +57,31 @@ const TAB_LABELS = [
 ];
 
 describe("App tab navigation", () => {
-  it("renders the nav with all seven tabs and the overview by default", () => {
+  it("renders the nav with all tools and the audit by default", () => {
     render(<App />);
     const nav = screen.getByTestId("main-nav");
     expect(nav).toBeInTheDocument();
     for (const label of TAB_LABELS) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
+    expect(screen.getByTestId("audit")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox"), {target: {value: "overview"}});
     expect(screen.getByTestId("view-overview")).toBeInTheDocument();
   });
 
   it("switches to the Macro Risk view when its tab is clicked", () => {
     render(<App />);
     expect(screen.queryByTestId("view-macro")).toBeNull();
-    fireEvent.click(screen.getByText("Macro Risk"));
+    fireEvent.change(screen.getByRole("combobox"), {target: {value: "macro"}});
     expect(screen.getByTestId("view-macro")).toBeInTheDocument();
     expect(screen.queryByTestId("view-overview")).toBeNull();
   });
 
   it("switches to the BTC and Paper Gateway views", () => {
     render(<App />);
-    fireEvent.click(screen.getByText("BTC Stack"));
+    fireEvent.change(screen.getByRole("combobox"), {target: {value: "btc"}});
     expect(screen.getByTestId("view-btc")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Paper Gateway"));
+    fireEvent.change(screen.getByRole("combobox"), {target: {value: "paper-gateway"}});
     expect(screen.getByTestId("view-paper-gateway")).toBeInTheDocument();
   });
 });

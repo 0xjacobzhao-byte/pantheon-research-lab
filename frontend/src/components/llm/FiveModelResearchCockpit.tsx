@@ -76,8 +76,8 @@ export default function FiveModelResearchCockpit() {
       <section className="card">
         <h2>Five-Model LLM Research Cockpit</h2>
         <p className="section-lead">
-          Five independent models analyze the same hashed evidence pack. Verdicts
-          are compared factor-by-factor — no model is treated as ground truth.
+          Illustrative cached responses. The Lab recomputes the NVDA and MA hashes.
+          BTC has only a reported identifier. Agreement cannot establish accuracy.
         </p>
         <div className="ticker-panel">
           {cases.map((c) => (

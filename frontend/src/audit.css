@@ -1,0 +1,75 @@
+.lab { min-height: 100vh; }
+.lab.light { background: #f2f4f7; color: #122944; }
+.mast { background: #0e213b; color: white; }
+.mast > div, .mast h1, .mast nav, .audit-head, .checks h3 {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.mast > div { max-width: 1100px; margin: auto; padding: 0 1rem; }
+.mast h1 { font: bold 22px Georgia, serif; }
+.mast img { width: 40px; border-radius: 6px; }
+.mast button, .mast select {
+  background: transparent; border: 0; color: #dae4f4; font-family: inherit;
+  font-size: 15px; padding: 22px 8px; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.mast option { color: #102442; }
+.mast button[aria-pressed=true], .mast button:hover, .mast select:has(option:checked:not(:disabled)) {
+  border-color: #d9b974; color: #ffdc95;
+}
+.audit { --rule: 1px solid #d5dde5; --muted: #516478; --teal: #05644e; }
+.audit-head { margin-bottom: 20px; }
+.audit small { color: #785a1c; text-transform: uppercase; font: bold 12px monospace; letter-spacing: 1.5px; }
+.audit h2 { font: 600 34px/1.25 Georgia, serif; letter-spacing: -.6px; margin-top: 4px; }
+.audit h3 { font-size: 18px; font-weight: 650; }
+.audit-head a, .models button {
+  color: #122944; font-size: 14px; border: 1px solid #bdcad6; background: white;
+  padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none;
+}
+.audit button:hover, .audit a:hover, .audit summary:hover { text-decoration: underline; }
+.audit .sheet { border: var(--rule); border-radius: 10px; background: white; overflow: hidden; }
+.papers, .conclusions { display: grid; grid-template-columns: 1fr 1fr; }
+.papers > div, .conclusions > div, .checks { padding: 21px 28px; min-width: 0; }
+.papers > div:first-child, .conclusions > div:first-child { border-right: var(--rule); }
+.papers > div:first-child { background: #fafbfc; }
+.papers .byline, .models { display: flex; align-items: center; min-height: 34px; margin: 9px 0 15px; }
+.byline, .checks h3 span, .caveat, .audit details { font: 14px/1.6 system-ui; color: var(--muted); }
+.models { gap: 6px; }
+.models button { padding: 7px 14px; }
+.models button[aria-pressed=true] { background: #163654; color: white; border-color: #163654; }
+.audit blockquote { font: 20px/1.55 Georgia, serif; margin-bottom: 16px; }
+.audit mark { background: #f8edcd; color: inherit; }
+.audit summary, .audit .issue { color: var(--teal); font-weight: 600; cursor: pointer; }
+.audit .issue { color: #a2381d; }
+.audit details { overflow-wrap: anywhere; }
+.checks { border-top: var(--rule); }
+.checks table { border-collapse: collapse; width: 100%; text-align: left; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.checks thead { background: #eff3f6; color: var(--muted); font-size: 14px; }
+.checks th, .checks td { padding: 10px 12px; border-bottom: var(--rule); }
+.checks tbody th { font-weight: 500; }
+.checks tbody th:first-letter, .checks summary:first-letter, .conclusions p:first-letter { text-transform: uppercase; }
+.checks td:last-child { width: 32%; }
+.conclusions { margin: 22px 0; font-size: 15px; }
+.conclusions > div { padding-top: 0; padding-bottom: 0; }
+.conclusions p { margin: 6px 0; color: var(--muted); }
+.conclusions span { display: inline-block; margin-right: 14px; }
+.conclusions button { font: inherit; color: #89351e; border: none; background: none; margin: 6px 14px 0 0; cursor: pointer; }
+.caveat { margin: 20px 0; text-align: center; }
+.light footer, .light footer a { color: #50657c; border-color: #d5dde5; }
+@media(max-width: 760px) {
+  .mast > div { flex-direction: column; gap: 2px; padding-top: 12px; }
+  .mast nav { gap: 4px; }
+  .mast button, .mast select { padding: 12px 4px; font-size: 14px; }
+  .light .app { padding: 18px 12px; }
+  .audit-head { position: relative; margin-bottom: 14px; }
+  .audit-head a { position: absolute; top: -3px; right: 0; padding: 4px 7px; font-size: 12px; }
+  .audit small { font-size: 10px; }
+  .audit h2 { font-size: 25px; margin-top: 9px; }
+  .papers, .conclusions { grid-template-columns: minmax(0, 1fr); }
+  .papers > div, .checks, .conclusions > div { padding: 14px; }
+  .papers > div:first-child, .conclusions > div:first-child { border-right: none; border-bottom: var(--rule); }
+  .audit h3 { font-size: 16px; }
+  .papers .byline, .models { margin: 5px 0 8px; min-height: 22px; }
+  .audit blockquote { font-size: 17px; margin-bottom: 8px; }
+  .checks h3 span, .checks details, .checks table, .checks thead { font-size: 12px; }
+  .checks td, .checks th { padding: 9px 3px; }
+  .conclusions { margin: 0; }
+}
