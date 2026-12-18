@@ -1,4 +1,4 @@
-"""FastAPI application — Pantheon Research (BUIDL_QUESTS 2026 public slice)."""
+"""FastAPI application — Pantheon Research Lab."""
 
 from __future__ import annotations
 
@@ -49,8 +49,8 @@ load_dotenv()
 DEMO_MODE = os.environ.get("DEMO_MODE", "offline")
 
 app = FastAPI(
-    title="Pantheon Research — BUIDL_QUESTS 2026",
-    description="Dual-LLM equity qualitative overlay: Qwen Cloud vs DeepSeek",
+    title="Pantheon Research Lab",
+    description="Open-source research examples. Pantheon Research core models remain closed source.",
     version="1.0.0",
 )
 
@@ -69,7 +69,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "project": "Pantheon Research — BUIDL_QUESTS 2026",
+        "project": "Pantheon Research Lab",
         "version": "1.0.0",
         "demo_mode": DEMO_MODE,
         "docs": "/docs",

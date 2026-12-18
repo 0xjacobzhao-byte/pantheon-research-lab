@@ -3,7 +3,6 @@ import {
   fetchProject,
   fetchDemoFlow,
   fetchComparison,
-  fetchAlibabaProof,
   fetchQwenConfig,
   fetchDataQuality,
   fetchModules,
@@ -16,7 +15,6 @@ import {
   type ProjectInfo,
   type DemoFlow,
   type ComparisonResult,
-  type AlibabaCloudProof,
   type QwenConfig,
   type DataQualityReport,
   type ModuleSnapshotGridData,
@@ -67,7 +65,6 @@ const TABS: { id: TabId; label: string }[] = [
 function App() {
   const [project, setProject] = useState<ProjectInfo | null>(null);
   const [demoFlow, setDemoFlow] = useState<DemoFlow | null>(null);
-  const [proof, setProof] = useState<AlibabaCloudProof | null>(null);
   const [qwenCfg, setQwenCfg] = useState<QwenConfig | null>(null);
   const [dataQuality, setDataQuality] = useState<DataQualityReport | null>(null);
   const [modules, setModules] = useState<ModuleSnapshotGridData | null>(null);
@@ -86,7 +83,6 @@ function App() {
   useEffect(() => {
     fetchProject().then(setProject).catch(() => {});
     fetchDemoFlow().then(setDemoFlow).catch(() => {});
-    fetchAlibabaProof().then(setProof).catch(() => {});
     fetchQwenConfig().then(setQwenCfg).catch(() => {});
     fetchDataQuality().then(setDataQuality).catch(() => {});
     fetchModules().then(setModules).catch(() => {});
@@ -121,12 +117,10 @@ function App() {
   return (
     <div className="app">
       <header className="hero">
-        <h1>Pantheon Research — BUIDL_QUESTS 2026</h1>
+        <h1>Pantheon Research Lab</h1>
         <p className="subtitle">
-          AI-native investment research operating system for public markets. This slice
-          showcases the multi-model qualitative overlay: independent LLMs (Qwen, DeepSeek)
-          analyze the same structured evidence, with agreement scoring, fail-closed handling,
-          and a human-review gate.
+          Compare model responses, trace evidence and explore sample research workflows.
+          Pantheon Research’s core research engines and production platform remain closed source.
         </p>
         {project && (
           <p className="demo-mode">
@@ -185,9 +179,7 @@ function App() {
         <section className="card">
           <h2>System Scope — Module Snapshots</h2>
           <p className="section-lead">
-            Pantheon Research is a multi-asset research operating system. This grid
-            maps its full scope (Macro · TA · FICC · Equity · Research-Ops) with
-            each module's honest governance state — not just the Qwen overlay.
+            Explore sample research inputs and availability across markets.
           </p>
           <ModuleSnapshotGrid grid={modules} />
         </section>
@@ -213,81 +205,6 @@ function App() {
       {providerHealth && (
         <section className="card">
           <ProviderHealthPanel data={providerHealth} />
-        </section>
-      )}
-
-      {/* Alibaba Cloud proof v2 */}
-      {proof && (
-        <section className="card">
-          <h2>Alibaba Cloud Deployment Proof</h2>
-          <p className="proof-schema">
-            schema <code>{proof.schema_version}</code> · git{" "}
-            <code>{proof.git_sha}</code> · {proof.demo_mode} mode
-          </p>
-          <div className="alibaba-grid">
-            <div className="alibaba-item">
-              <span className="label">Qwen AI Provider</span>
-              <span className="value">{proof.qwen_provider}</span>
-            </div>
-            <div className="alibaba-item">
-              <span className="label">Compute Host (honest)</span>
-              <span className="value">
-                {proof.host_runtime}{" "}
-                <span
-                  className="host-flag"
-                  style={{ color: proof.alibaba_hosted ? "#16a34a" : "#b45309" }}
-                >
-                  {proof.alibaba_hosted
-                    ? "Alibaba-hosted"
-                    : "not Alibaba compute"}
-                </span>
-              </span>
-            </div>
-            <div className="alibaba-item">
-              <span className="label">Backend</span>
-              <span className="value">{proof.backend_runtime}</span>
-            </div>
-            <div className="alibaba-item">
-              <span className="label">Reverse Proxy</span>
-              <span className="value">{proof.reverse_proxy}</span>
-            </div>
-            <div className="alibaba-item">
-              <span className="label">DashScope Key</span>
-              <span className="value">
-                {proof.dashscope_api_key_configured
-                  ? "configured"
-                  : "not set (offline)"}
-              </span>
-            </div>
-            <div className="alibaba-item">
-              <span className="label">Database</span>
-              <span className="value">{proof.database.provider}</span>
-            </div>
-          </div>
-          <p className="proof-db-note">
-            <strong>Database claim (precise):</strong> {proof.database.note}
-          </p>
-          <details className="proof-claims">
-            <summary>Safe claims &amp; non-claims</summary>
-            <div className="claims-grid">
-              <div>
-                <h4>Safe claims</h4>
-                <ul>
-                  {proof.safe_claims.map((c, i) => (
-                    <li key={i}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h4>Non-claims</h4>
-                <ul>
-                  {proof.non_claims.map((c, i) => (
-                    <li key={i}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </details>
         </section>
       )}
 
@@ -417,10 +334,7 @@ function App() {
           LLMs do not execute trades; a human remains the portfolio manager.
         </p>
         <p className="safety-text">
-          Pantheon Research is not an autonomous trading bot. It is a
-          framework-first, data-governed, human-in-the-loop AI research
-          operating system. This public repository is a sanitized vertical
-          slice; the production system stays private.
+          Lab examples use demonstration data. Results do not reproduce production ratings.
         </p>
       </section>
       </div>
@@ -428,7 +342,7 @@ function App() {
 
       <footer>
         <p>
-          Apache-2.0 · BUIDL_QUESTS 2026 (OPC / Super Individuals) ·{" "}
+          Apache-2.0 · Pantheon Research Lab ·{" "}
           <a
             href="https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026"
             target="_blank"

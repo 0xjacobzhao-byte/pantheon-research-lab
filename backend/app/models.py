@@ -233,11 +233,9 @@ class ComparisonResult(BaseModel):
 class ProjectInfo(BaseModel):
     """Project metadata for the /api/project endpoint."""
 
-    name: str = "Pantheon Research — BUIDL_QUESTS 2026"
+    name: str = "Pantheon Research Lab"
     description: str = (
-        "AI-native investment research operating system for public markets: "
-        "structured evidence packs, deterministic signals, and multi-model "
-        "LLM research overlays with side-by-side comparison and a human-review gate."
+        "Open-source financial AI examples. Pantheon Research core models remain closed source."
     )
     author: str = "Jacob Zhao"
     github: str = "https://github.com/0xjacobzhao-byte/pantheon-research-buidl-quests-2026"
