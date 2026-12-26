@@ -855,3 +855,43 @@ def test_market_inputs_must_share_a_date(price, shares, claim, outcome):
 )
 def test_an_approximate_source_settles_only_large_gaps(source, claim, status):
     assert verify(source, claim)["findings"][0]["status"] == status
+
+
+@pytest.mark.parametrize(
+    ("later", "report", "outcome"),
+    [
+        ("Net profit was USD 1 million in 2025.", "Revenue was", "matched"),
+        ("It is a segment of Aster Works.", "Revenue was", "unresolved"),
+        (
+            "Wealth Management reported revenue of USD 9 million in 2025.",
+            "Revenue was",
+            "unresolved",
+        ),
+        (
+            "Wealth Management reported revenue of USD 9 million in 2025.",
+            "Digital Brokerage's revenue was",
+            "matched",
+        ),
+    ],
+)
+def test_a_name_that_may_be_a_segment_is_not_taken_as_the_company(
+    later, report, outcome
+):
+    source = f"Digital Brokerage reported revenue of USD 5 million in 2025. {later}"
+    assert verify(source, f"{report} USD 5 million in 2025.")["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
+    ("claim", "status"),
+    [
+        ("上半年营业收入为30亿元", "review"),
+        ("上半年营业收入为45亿元", "review"),
+        ("前三季度营业收入为45亿元", "match"),
+        ("前三季度营业收入为15亿元", "discrepancy"),
+        ("第三季度营业收入为45亿元", "review"),
+    ],
+)
+def test_a_chinese_quarter_without_a_year_is_a_period(claim, status):
+    source = "星河制药2024年前三季度实现营业收入45亿元，其中第三季度为15亿元。"
+    findings = verify(source, f"星河制药2024年{claim}。")["findings"]
+    assert findings[0]["status"] == status

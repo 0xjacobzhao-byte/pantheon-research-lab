@@ -10,7 +10,7 @@
   <a href="LICENSE">Apache-2.0</a> · Python 3.11+ · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-[Playground](#playground) · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
+[Try the Playground](#playground) · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Agent Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
 
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
@@ -93,7 +93,7 @@ print(result["unchecked"])  # wording no rule could check
 
 It reads English and simplified Chinese prose with fixed rules, so it declines often. In our latest internal test on ordinary results text, it confirmed 34 of 84 correct reports, caught 37 of 89 wrong ones and passed the rest to a reader. [Test details](docs/verification.md#how-it-was-tested)
 
-A match means the figure and its wording agree with the source you supplied. It is not proof that a report is right.
+A match means the figure and its wording agree with the source you supplied. It is not proof that a report is right. [Can AI financial research be trusted?](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md) works through one flawed answer claim by claim.
 
 ## Evaluation cases
 
@@ -104,7 +104,7 @@ pantheon benchmark --answers my-answers.jsonl
 pantheon benchmark --sample
 ```
 
-This first edition is an open development set, not a hidden test or a ranking. The Lab's own checker answers 14 of the 110 cases and gets 13 right. It declines the rest, which need judgment or wording it does not have rules for. [Full results and how to score your own](evaluation/README.md)
+This first edition is an open development set, not a hidden test or a ranking. The Lab's own checker answers only 13 of the 110 cases, all correctly. It leaves the other 97 to a reader, because they need judgment or wording it has no rules for. [Full results and how to score your own](evaluation/README.md)
 
 ## Skills
 

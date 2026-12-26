@@ -124,8 +124,8 @@
   "sha256": "b78d2356420587ab1f85cefcc93f7e9b3dcea740ac3be32bb23b52a1c76a0fb7"
  },
  "per-08": {
-  "answer": "not_established",
-  "sha256": "25ecb3442761ddd560bea83f7ce307a824875e13825b8eb675276114a9cf1a31"
+  "answer": "abstain",
+  "sha256": "5cdc1ea52763411d47aab9e70367e566b69609755877b7a8a56b94d83a81712f"
  },
  "per-09": {
   "answer": "abstain",

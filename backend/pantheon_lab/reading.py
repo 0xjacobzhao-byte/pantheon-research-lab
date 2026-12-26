@@ -248,9 +248,9 @@ _PERIOD = re.compile(
     r"|(?:at |by )?(?:the )?(?:end of|year[- ]end) (?P<end>20\d\d)|(?P<cnend>20\d\d)年(?:末|底)"
     rf"|(?:as (?:of|at) |at )?(?P<date>{_DATE})"
     r"|(?:截至|截止)?(?P<dy>20\d\d)年(?P<dm>\d{1,2})月(?:(?P<dd>\d{1,2})日(?P<dspan>止(?:的)?(?:财政)?年度?)?)?"
-    rf"|{_CN_YEAR.format('cq')}?第?(?P<cq>[一二三四1-4])季度"
+    rf"|(?:{_CN_YEAR.format('cq')})?第?(?P<cq>[一二三四1-4])季度"
     rf"|{_CN_YEAR.format('ch')}?(?P<ch>上|下)半年"
-    rf"|{_CN_YEAR.format('cn')}?(?P<nine>前(?:九个月|三季度))"
+    rf"|(?:{_CN_YEAR.format('cn')})?(?P<nine>前(?:九个月|三季度))"
     rf"|{_CN_YEAR.format('c')}(?!\d{{1,2}}月)"
     r"|(?:full[- ]year |calendar(?: year)? |CY)?(?P<plain>(?:19|20)\d\d)(?![,.]?\d|\s?[%％])",
     re.IGNORECASE,
@@ -350,6 +350,12 @@ _NOT_ISSUER = re.compile(
     r"|Mobility|Automotive|Healthcare|Media|Payments|Lending|Organic|Associates?"
     r"|Subsidiar(?:y|ies)|Rival|Competitor|Customer|Supplier)\b"
     r"|业务|分部|地区|海外|国内|亚洲|部门|板块|联营|合营|附属|子公司|母公司"
+)
+# Words that say some name in the text is only part of a company.
+_PART = re.compile(
+    r"\b(?:segments?|divisions?|subsidiar(?:y|ies)|business (?:units?|lines?)"
+    r"|(?:unit|arm|brand|part) of)\b",
+    re.IGNORECASE,
 )
 # Sentence openers that are capitalized but belong to no name.
 _PLAIN = re.compile(
@@ -1347,7 +1353,20 @@ def issuer(source, report=""):
     sure = m.lastgroup in {"legal", "cn"} or name in report
     if not sure and (m.lastgroup == "trade" or _WHOLE_GROUP.search(report)):
         return ""
+    if not sure and (_PART.search(source) or _others(source, name)):
+        return ""
     return name
+
+
+def _others(source, name):
+    """Does a later sentence report on some other name?"""
+    starts = [m.end() for m in re.finditer(r"[.!?;,]\s+(?:and |while )?|\n", source)]
+    found = (_ISSUER.match(source, at) for at in starts)
+    return any(
+        m and m.lastgroup in {"legal", "name"} and not m.group().strip().startswith(name)
+        and not _known(m.group(m.lastgroup)) and not _PLAIN.match(m.group(m.lastgroup))
+        for m in found
+    )  # fmt: skip
 
 
 def short_name(name, *texts):
