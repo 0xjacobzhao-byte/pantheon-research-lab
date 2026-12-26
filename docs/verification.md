@@ -89,6 +89,8 @@ Arithmetic uses exact decimals. A report may round the source: 3.4 billion match
 
 A few conventions are assumed and shown in `notes`. A bare `$` matches US dollars, and a bare 元 matches renminbi, unless either text names another dollar. A figure without a date is read as the period of the results heading or opening sentence, or of an earlier result when no other period is named. The note then says so.
 
+When a report does not name its company, it is read as being about the company that opens the source, if that name has a legal form such as Ltd, 公司 or 集团. A name without one, such as Digital Brokerage, may be a segment, so the report has to give it before its first figure. "Group revenue" is taken as that company's own unless the source mentions a parent, a segment or another company. The result shows the name used under `subject`. Pass `subject`, or fill in the company names in the Playground, to settle it.
+
 Market prices and share counts used together must not have different dates. When the source says "about" or "approximately", an exact claim close to it goes to a reader.
 
 ## Limits
@@ -112,7 +114,7 @@ First run of the last batch, 191 pairs of ordinary results text in English and C
 | Wrong reports flagged | 37 of 89 |
 | Wrong or unsupported reports confirmed | 0 of 107 |
 
-All other reports were passed to a reader. The zeros are not an accuracy rate. One reviewer wrote these texts, and extra probes after the run found a mistake the batch had missed: a forecast year could be attached to an undated result. That is fixed and tested. The previous batch, written to break the checker, had been wrongly confirmed in 24 of 99 cases before its fixes.
+All other reports were passed to a reader. The zeros are not an accuracy rate. One reviewer wrote these texts, and extra probes after the run found a mistake the batch had missed: a forecast year could be attached to an undated result. That is fixed and tested. The previous batch, written to break the checker, had been wrongly confirmed in 24 of 99 cases before its fixes. A final review found that a segment could be taken for the whole company. The stricter rule for company names confirms fewer correct reports: 204 of the 333 in the stored pairs, down from 221.
 
 This was internal, AI-assisted testing, not an external audit. About 1,000 pairs from this work are in [`tests/data`](../tests/data/verify_pairs.jsonl). The [evaluation cases](../evaluation/README.md) are a separate and harder set.
 

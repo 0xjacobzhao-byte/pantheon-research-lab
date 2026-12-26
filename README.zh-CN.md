@@ -5,7 +5,7 @@
   <p>对照原文核对数字 · 重新计算比率 · 发现被改动的引文</p>
 </div>
 
-[English](README.md) · [演示页](#演示页) · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
+[English](README.md) · [试用演示页](#演示页) · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
 
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
@@ -86,9 +86,9 @@ print(result["unchecked"])  # 没有规则能核对的文字
 | 20 种常用计算，如利润率、自由现金流和市盈率 | 表格、图表和少见的表述 |
 | 引文是否逐字一致 | 引文能证明什么 |
 
-工具用固定规则阅读英文和简体中文正文，因此经常会选择不下结论。在最近一次内部测试中，它确认了 84 份正确文本中的 34 份，查出 89 份错误文本中的 37 份，其余交由人工判断。[测试说明（英文）](docs/verification.md#how-it-was-tested)
+工具用固定规则阅读英文和简体中文正文，因此经常会选择不下结论。在最近一次盲测中，较早的版本确认了 84 份正确文本中的 34 份，查出 89 份错误文本中的 37 份，其余交由人工判断。现在的规则更严格，留给人工的更多。[测试说明（英文）](docs/verification.md#how-it-was-tested)
 
-“一致”只表示措辞和数字与你提供的原文相符，不代表整份研究正确。
+“一致”只表示措辞和数字与你提供的原文相符，不代表整份研究正确。[AI 金融研究可信吗？（英文）](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md)用一份有错误的回答逐条说明。
 
 ## 评测案例
 
@@ -99,7 +99,7 @@ pantheon benchmark --answers my-answers.jsonl
 pantheon benchmark --sample
 ```
 
-第一版是公开的开发集，不是保密测试，也不用于排名。本项目自己的核对程序回答了 110 个案例中的 14 个，其中 13 个正确。其余案例需要判断力，或超出现有规则能识别的表述，因此选择不作答。[完整结果与评分方法（英文）](evaluation/README.md)
+第一版是公开的开发集，不是保密测试，也不用于排名。本项目自己的核对程序只回答了 110 个案例中的 13 个，全部正确。其余 97 个需要判断力，或超出现有规则能识别的表述，因此留给人工判断。[完整结果与评分方法（英文）](evaluation/README.md)
 
 ## Skills
 

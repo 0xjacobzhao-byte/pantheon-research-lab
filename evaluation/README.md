@@ -67,14 +67,17 @@ All 110 ids must be present. `--sample` prints a few cases, and `--json` prints 
 
 | Measure | Count |
 | --- | ---: |
-| Answered | 14 of 110 |
-| Right when answered | 13 of 14 |
+| Answered | 13 of 110 |
+| Left to a reader | 97 of 110 |
+| Right when answered | 13 of 13 |
 | Contradicted statements caught | 12 of 40 |
 | Supported statements accepted | 1 of 41 |
-| Unsupported statements accepted | 0 of 69 |
-| Supported statements rejected | 1 of 41 |
+| Contradicted or unproven statements accepted | 0 of 69 |
+| Supported statements rejected | 0 of 41 |
 
-The checker is narrow, and these numbers show it. It declines 96 cases, including all 47 judgment cases. Declining everything would also accept nothing wrong, so read the zero together with the number answered. The one wrong answer is `per-08`, where first-half revenue has to be worked out by subtracting the third quarter from nine months.
+The checker is narrow, and these numbers show it. It leaves 97 cases to a reader, including all 47 judgment cases, and confirms only one of the 41 supported statements. Declining everything would also give no wrong answers, so read the zeros together with the number answered. They come from an open set that was used during development, and are not an accuracy rate.
+
+An earlier build wrongly rejected `per-08`, because it did not read 第三季度 without a year as a period. It now does, and leaves that case to a reader: it does not subtract one period from another.
 
 The statements were written to be varied and difficult. Results on plainer text are in [the checker guide](../docs/verification.md#how-it-was-tested).
 

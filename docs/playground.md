@@ -20,6 +20,8 @@ Then open [localhost:5174](http://localhost:5174).
 python3 -m http.server 8000
 ```
 
+To pack the built site into one zip with these instructions, run `python scripts/package_playground.py` in the top folder. It writes `dist/pantheon-playground.zip` and its checksum.
+
 Opening `index.html` directly does not work, because browsers do not load the Python runtime from `file:` addresses.
 
 ## Privacy

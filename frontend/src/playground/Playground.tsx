@@ -137,7 +137,10 @@ export function Playground() {
     window.history.replaceState(null, "", `#${id}`);
   }
 
-  const edit = (change: Partial<Inputs>) => put(tab, { ...desk, inputs: { ...inputs, ...change } });
+  const edit = (change: Partial<Inputs>) => {
+    setSelected(null);
+    put(tab, { ...desk, inputs: { ...inputs, ...change } });
+  };
   const submit = () => {
     if (!busy && !tooLong && !empty) {
       setSelected(null);
@@ -232,6 +235,19 @@ export function Playground() {
           />
         </div>
 
+        {engineState === "failed" && (
+          <p className="problem" role="alert">
+            The checker could not load in this browser. The examples still show results made in advance. To
+            check your own text, reload the page, use a current browser, or{" "}
+            <a href={`${REPO}#readme`}>run the Python version</a>.
+          </p>
+        )}
+        {problem && engineState !== "failed" && (
+          <p className="problem" role="alert">
+            {problem}
+          </p>
+        )}
+
         <div className="controls">
           <button className="primary" onClick={submit} disabled={busy || tooLong || empty}>
             {busy ? "Checking…" : "Check research"}
@@ -255,31 +271,18 @@ export function Playground() {
             {ENGINE[engineState]}
           </span>
           <label className="company">
-            <span>Company names (optional)</span>
+            <span>Company names, if the texts differ or one omits it</span>
             <input
               value={inputs.company}
               placeholder="Aster Works, Aster"
               autoComplete="off"
               spellCheck={false}
-              title="Add these when the two texts name the company differently. Separate names with commas."
+              title="Add these when the two texts name the company differently, or only one names it. Separate names with commas."
               onChange={(event) => edit({ company: event.target.value })}
               onKeyDown={(event) => event.key === "Enter" && submit()}
             />
           </label>
         </div>
-
-        {engineState === "failed" && (
-          <p className="problem" role="alert">
-            The checker could not load in this browser. The examples still show results made in advance. To
-            check your own text, reload the page, use a current browser, or{" "}
-            <a href={`${REPO}#readme`}>run the Python version</a>.
-          </p>
-        )}
-        {problem && engineState !== "failed" && (
-          <p className="problem" role="alert">
-            {problem}
-          </p>
-        )}
 
         <p className="spoken" role="status">
           {spoken}
