@@ -3,7 +3,7 @@ name: macro-regime-analysis
 description: "Classifies the macro regime of an economy from dated evidence. It votes on whether growth and inflation are strengthening or weakening, names a quadrant (Goldilocks, Overheating, Stagflation, Slowdown) only when the evidence agrees, and reports credit, financial conditions, volatility and liquidity separately. Use when the user asks for a macro regime check, a growth and inflation read, a macro dashboard or brief, whether the economy is heating up or slowing, or what the next CPI or claims release would change. Works from pasted figures or web search. Chinese triggers: 宏观环境, 宏观象限, 滞胀还是过热, 宏观简报."
 license: Apache-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   author: Pantheon Research
 ---
 
@@ -122,7 +122,7 @@ Where at least ten years of history are available, label a dial STRESSED above i
 
 Unit trap for US liquidity on FRED: `WALCL` and `WTREGEN` are in millions of dollars, `RRPONTSYD` is in billions. Convert first.
 
-Do not combine the dials into a number. **No single reading, at any level, converts into an exposure limit.** A real yield of 2.9% is a high discount rate and a reason to examine rate-sensitive holdings. It is not an instruction to hold nothing. If asked how much to hold, explain that this method does not answer that, and give the conditions worth checking.
+Do not combine the dials into a number. **No single reading, at any level, converts into an exposure limit.** A real yield of 2.9% is a high discount rate and a reason to examine rate-sensitive holdings. It is not an instruction to hold nothing.
 
 ### 9. Handle revisions
 
@@ -145,6 +145,13 @@ Count weaknesses:
 Name the next release for each deciding indicator, the reference month it will cover, and the value that would flip or settle the vote. Compute the value from the comparison month that will then apply. Give release dates only if they were checked.
 
 ## Output
+
+Report the label the votes produce. If that is UNRESOLVED, do not open with a regime of your own.
+
+If asked how much to hold in shares or any other asset, say that a regime label does not answer that. Give no
+percentage, limit, range or sizing formula, not even as an example. Do not say whether a weight the user names is
+fine. It depends on their goals, time horizon and the losses they can bear, which this Skill does not assess. Then
+give the regime reading.
 
 ```
 REGIME: <quadrant or UNRESOLVED> | <economy> | as of <date> | window <3 months>
