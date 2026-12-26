@@ -42,6 +42,9 @@ jobs:
       - name: Type-check + build
         working-directory: frontend
         run: npm run build
+      - name: Build the Playground
+        working-directory: frontend
+        run: npm run playground:build
       - name: Frontend unit tests (vitest)
         working-directory: frontend
         run: npm test

@@ -1,23 +1,102 @@
 <div align="center">
   <img src="frontend/public/pantheon.webp" width="64" alt="Pantheon Research" />
   <h1>Pantheon Research Lab</h1>
-  <strong>面向可信金融 AI 的开源工具集</strong>
-  <p>核对财务数据 · 追溯引文出处 · 比较模型判断</p>
+  <strong>找出 AI 研究中的财务错误</strong>
+  <p>对照原文核对数字 · 重新计算比率 · 发现被改动的引文</p>
 </div>
 
-[English](README.md) · [Skills](#skills) · [安装](#安装) · [Python 工具](#python-工具) · [示例](#示例) · [核验方法与限制](docs/verification.md) · [参与贡献](#参与贡献)
+[English](README.md) · [演示页](#演示页) · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
 
-**引文一字不差，旁边的数字仍可能出错。** 本项目提供三个免费的 Agent Skills 和一套轻量 Python 工具，帮助你在采用一份研究之前发现这类错误。
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
+  <img src="assets/playground.png" alt="演示页对照原文与研究文本。研究写营收增长 21.3%，原文为 12.3%，该数字被标为不符，其余三个数字一致。" />
+</picture>
+
+提供一份原文，以及根据原文写成的文字。工具会列出哪些数字一致、哪些不符，以及哪些内容它无法核对。规则全部是普通的 Python 代码，不调用模型，无需账户或 API 密钥，文本只留在你的电脑上。
+
+## 演示页
+
+从[最新版本](https://github.com/0xjacobzhao-byte/pantheon-research-lab/releases/latest)下载 `pantheon-playground.zip`，解压后在该文件夹内运行：
+
+```sh
+python3 -m http.server 8000
+```
+
+打开 [localhost:8000](http://localhost:8000)。页面提供十一个示例，也可以粘贴自己的文字。它在浏览器内运行同一套 Python 代码，不会把你输入的内容发送到任何地方。界面为英文，可核对简体中文正文。[运行原理与自行构建（英文）](docs/playground.md)
+
+## Python 工具
+
+```sh
+git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
+cd pantheon-research-lab
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+```
+
+需要 Python 3.11 或更高版本。Windows 请用 `.venv\Scripts\activate` 激活环境。本项目未发布到 PyPI。
+
+**命令行**
+
+```sh
+echo "青禾科技2025年营业收入为34.2亿元，同比增长12.3%。" > source.txt
+echo "青禾科技2025年营业收入为342亿元，同比增长12.3%。" > report.txt
+pantheon verify --source source.txt --report report.txt
+```
 
 ```text
-原文   FY2025 revenue increased 12.3%. FY2025 operating margin reached 18.5%.
-笔记   FY2025 revenue grew 21.3%. FY2025 operating margin reached 18.5%.
-       "FY2025 revenue increased 12.3%. FY2025 operating margin reached 18.5%."
+DIFFERS        revenue (2025): 342亿元
+               source: 34.2亿元
+               The claim is 10 times too large. Check the scale.
+               note: Both sides write 元, so the currency itself was not checked.
+MATCH          revenue change (2025): 12.3%
+               source: 12.3%
+               The figures agree.
 
-引文           与原文逐字一致
-营收增速       21.3% 对 12.3%   不符
-营业利润率     18.5% 对 18.5%   一致
+2 figure(s): 1 matched, 1 discrepant, 0 unresolved. 0 passage(s) not checked.
+Both texts were read as being about 青禾科技.
+Checked against the supplied source only. The source itself was not verified.
 ```
+
+加上 `--json` 可输出完整结果。退出码 0 表示全部一致，1 表示存在不符，2 表示输入无法读取，3 表示仍有内容需要人工判断。
+
+**Python**
+
+```python
+from pantheon_lab import verify
+
+result = verify(source_text, model_answer)
+print(result["outcome"])  # matched、discrepancy、unresolved 或 empty
+for finding in result["findings"]:
+    print(finding["status"], finding["claim"]["text"], finding["reason"])
+print(result["unchecked"])  # 没有规则能核对的文字
+```
+
+在模型调用前后如何使用，见 [check_model_answer.py](examples/check_model_answer.py)。
+
+### 能做什么，不能做什么
+
+| 可以核对 | 需要你来判断 |
+| --- | --- |
+| 金额、比率和每股数据，包括币种、数量级、正负号和报告期 | 原文本身是否正确 |
+| 百分比与百分点的区别 | 因果、预测、建议和语气 |
+| 20 种常用计算，如利润率、自由现金流和市盈率 | 表格、图表和少见的表述 |
+| 引文是否逐字一致 | 引文能证明什么 |
+
+工具用固定规则阅读英文和简体中文正文，因此经常会选择不下结论。在最近一次内部测试中，它确认了 84 份正确文本中的 34 份，查出 89 份错误文本中的 37 份，其余交由人工判断。[测试说明（英文）](docs/verification.md#how-it-was-tested)
+
+“一致”只表示措辞和数字与你提供的原文相符，不代表整份研究正确。
+
+## 评测案例
+
+[110 个短案例](evaluation/README.md)用来检验一个系统能否判断原文是否支持某条财务表述，涵盖报告期、会计勾稽、证据缺失、数字资产等十个方面。每个案例都有答案和解释，公司均为虚构。可用于任何模型或工具：
+
+```sh
+pantheon benchmark --answers my-answers.jsonl
+pantheon benchmark --sample
+```
+
+第一版是公开的开发集，不是保密测试，也不用于排名。本项目自己的核对程序回答了 110 个案例中的 14 个，其中 13 个正确。其余案例需要判断力，或超出现有规则能识别的表述，因此选择不作答。[完整结果与评分方法（英文）](evaluation/README.md)
 
 ## Skills
 
@@ -63,83 +142,27 @@ npx skills add 0xjacobzhao-byte/pantheon-research-lab --skill equity-valuation-r
 
 插件只包含这三个 Skills，不会安装仓库中的 Python 工具和早期演示。
 
-## Python 工具
-
-使用 Python 3.11 或 3.12，在 macOS 或 Linux 终端中执行以下命令。全程在本地运行，无需密钥、模型推理或数据库。
-
-```sh
-git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
-cd pantheon-research-lab
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-python examples/research_audit.py
-```
-
-```text
-Model B · citation anchored
-  revenue growth  21.3% vs 12.3%  discrepancy
-  operating margin  18.5% vs 18.5%  match
-Model C · citation not_found
-```
-
-<picture>
-  <source media="(max-width: 560px)" srcset="assets/audit-mobile.png" />
-  <img src="assets/research-audit.png" alt="本地核验界面显示，模型 B 的引文可定位，但其营收增速为 21.3%，原文为 12.3%。营业利润率均为 18.5%。" />
-</picture>
-
-模型 B 引用了原文，却将营收增速写错。模型 C 的两个数字均与原文相符，但找不到它给出的引文。三份回答对企业经营质量的判断也有分歧，原文还缺少分部数据。复核时应分别处理这些问题。
-
-### Python API
-
-```python
-from pantheon_lab import EvidencePack, audit_claims, bind_quote, compare_research
-from pantheon_lab.demo import sample
-
-data = sample()
-pack = EvidencePack(data["evidence"])
-text = pack.payload["text"]
-response = data["responses"][1]
-
-print(pack.verify(response["evidence_hash"]))  # matched
-print(bind_quote(text, response["quote"]).span)  # (0, 70)
-checks = audit_claims(response["research"], text, quote=response["quote"])
-print([item["status"] for item in checks["findings"]])  # ['discrepancy', 'match']
-print(checks["coverage"]["unresolved"])  # []
-report = compare_research(data["responses"], evidence=pack)
-print(report["disagreement_matrix"][0]["factor"])  # business_quality
-```
-
-核对程序只识别少量英文财务指标。自 1.1.0 起，未能识别的句子会逐条列出并要求复核，单个数字相符不再代表整份文件通过。详见[覆盖范围](docs/verification.md#coverage)。
-
-| 可运行示例 | 核验内容 | 需要人工判断的事项 |
-| --- | --- | --- |
-| [证据完整性](examples/verify_evidence.py) | 重算 JSON 摘要，检查缺失字段和时效 | 来源是否真实、模型是否实际收到材料 |
-| [引文定位](examples/verify_citations.py) | 唯一匹配引文，返回原文及字符位置 | 原文是否支持分析结论 |
-| [财务数字核对](examples/verify_financial_claims.py) | 对齐英文短文中的正负号、单位、财务指标和明确的报告期 | 公司主体、隐含期间、因果关系和衍生计算 |
-| [多模型比较](examples/compare_models.py) | 比较分项判断、置信度差异、风险提示和证据缺口 | 一致程度无法衡量准确率或给模型排名 |
-
 ## 示例
 
-**导入自己的回答。** 导出模板，在本地编辑回答字段，再生成 JSON 报告。请保留原始证据标识，替换材料前先阅读[输入规范](docs/verification.md)。
+| 示例 | 内容 |
+| --- | --- |
+| [核对模型回答](examples/check_model_answer.py) | 数字与原文不符时退回草稿 |
+| [比较多份回答](examples/research_audit.py) | 核对多个模型的数字和引文，可用 `--file` 导入自己的数据 |
+| [证据完整性](examples/verify_evidence.py) | 计算证据摘要，发现缺失或过时的材料 |
+| [引文定位](examples/verify_citations.py) | 定位一段引文并还原原文字符 |
+| [财务数字核对](examples/verify_financial_claims.py) | 使用随 Skill 附带的 `audit_claims` |
+| [多模型比较](examples/compare_models.py) | 比较判断、置信度和证据缺口 |
 
-```sh
-python examples/research_audit.py --template > bundle.json
-python examples/research_audit.py --file bundle.json --json > report.json
-```
+数据格式见[多份回答的比较（英文）](docs/response-audits.md)。早期的网页工作区可用 `docker compose up --build` 启动，地址为 [localhost:5173](http://localhost:5173)。
 
-**查看历史示例。** 在仓库根目录运行 `python backend/compare.py --case NVDA`。将股票代码改为 `MA` 可查看证据不足的情况，改为 `BTC` 可查看某个模型缺少回答时的处理方式。NVDA 和 MA 可根据样本重算摘要，BTC 只能比对所报标识。示例不代表模型评测成绩。
+演示页、Python 包和命令行使用同一份代码。浏览器测试会重跑全部 110 个案例，结果必须与 Python 完全相同。[架构图](README.md#how-it-works)
 
-**使用网页工作区。** 使用较新版本的 Docker Compose，无需创建 `.env`。运行 `docker compose up --build` 后打开[本地工作区](http://localhost:5173)，切换模型、检查引文或导出 JSON。选择 **Five models** 查看历史示例，选择 **Examples** 浏览其他功能。也可分别启动[后端](backend/README.md)与[前端](frontend/README.md)。
-
-引文边界检查与 JSON 哈希函数源于睿博研究的投研工程实践。Lab 对财务数字归一化做了调整，严格区分正负号，采用十进制精确比较，并复用原有的模型比较引擎。Aster Works 和模型 A、B、C 均为虚构教学示例。[开源架构图](README.md#how-it-works)
-
-本工具集可独立运行。[睿博研究（Pantheon Research）](https://pantheon-research.com/)的核心投研引擎、专有模型、评分规则、生产数据管道及商业平台仍为闭源。本项目不复现其评级、投资决策或预测。[了解产品](https://github.com/0xjacobzhao-byte/pantheon-research-overview)
+本工具集独立于[睿博研究（Pantheon Research）](https://pantheon-research.com/)平台。平台的模型、评分规则和数据管道仍为闭源，本项目不复现其评级、投资决策或预测。[了解产品](https://github.com/0xjacobzhao-byte/pantheon-research-overview)
 
 ## 参与贡献
 
-欢迎提交财务数字和引文匹配的边界案例、允许再分发的样本、模型适配器或报告展示改进。请附上针对性测试并说明适用范围。完成安装后，运行 `python -m pip install pytest` 和 `python -m pytest -q tests`。请勿提交私有材料、密钥或受授权限制的数据。
+欢迎提交新的评测案例、核对程序读错的表述，或更清楚的说明。请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
 如果这里的检查帮你避免了一次错误，欢迎点一颗星，让更多人找到这个项目。
 
-[Apache-2.0](LICENSE) · 创始人 [Jacob Zhao](https://github.com/0xjacobzhao-byte) · 仅供研究与教学使用。
+[Apache-2.0](LICENSE) · 创始人 [Jacob Zhao](https://github.com/0xjacobzhao-byte) · 仅供研究与教学使用，不构成投资建议。

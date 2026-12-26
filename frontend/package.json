@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "playground": "npm run playground:runtime && vite -c vite.playground.config.ts",
+    "playground:runtime": "node scripts/playground-runtime.mjs",
+    "playground:build": "npm run playground:runtime && tsc -p tsconfig.playground.json && vite build -c vite.playground.config.ts",
     "preview": "vite preview",
+    "playground:preview": "vite preview -c vite.playground.config.ts",
+    "pretest": "npm run playground:runtime",
     "test": "vitest run"
   },
   "dependencies": {
@@ -14,6 +19,8 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/source-serif-4": "^6.0.0",
+    "@fontsource/ibm-plex-sans": "^6.0.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
@@ -21,6 +28,7 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
+    "pyodide": "^314.0.8",
     "typescript": "^5.7.3",
     "vite": "^6.0.7",
     "vitest": "^2.1.8"

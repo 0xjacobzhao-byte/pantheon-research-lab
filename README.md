@@ -1,28 +1,107 @@
 <div align="center">
   <img src="frontend/public/pantheon.webp" width="64" alt="Pantheon Research" />
   <h1>Pantheon Research Lab</h1>
-  <strong>Open-source tools for trustworthy financial AI</strong>
-  <p>Verify financial figures · Trace quotations · Compare model reasoning</p>
+  <strong>Catch financial errors in AI-written research</strong>
+  <p>Compare figures with the source · Recalculate ratios · Find altered quotations</p>
 </div>
 
 <p align="center">
   <a href="https://github.com/0xjacobzhao-byte/pantheon-research-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/0xjacobzhao-byte/pantheon-research-lab/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
-  <a href="LICENSE">Apache-2.0</a> · Python 3.11 / 3.12 · <a href="README.zh-CN.md">简体中文</a>
+  <a href="LICENSE">Apache-2.0</a> · Python 3.11+ · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-[Skills](#skills) · [Install](#install) · [Python toolkit](#python-toolkit) · [Examples](#examples) · [Documentation](docs/verification.md) · [Contributing](#contributing)
+[Playground](#playground) · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
 
-**A real quotation can sit next to a wrong number.** Three free Agent Skills and a small Python toolkit help you find that kind of error before you rely on a piece of research.
+<picture>
+  <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
+  <img src="assets/playground.png" alt="The Playground compares a source with a report. The report says revenue grew 21.3%, the source says 12.3%. That figure is marked as a disagreement, and the other three figures match." />
+</picture>
+
+Give it a source and a text written from that source. It lists each figure that agrees, each one that does not, and everything it could not check. The rules are ordinary Python code. There is no model, account or API key, and your text stays on your computer.
+
+## Playground
+
+Download `pantheon-playground.zip` from the [latest release](https://github.com/0xjacobzhao-byte/pantheon-research-lab/releases/latest), unzip it, and run this in the unzipped folder:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open [localhost:8000](http://localhost:8000). There are eleven examples, or paste your own text. It runs the Python package inside the browser and sends nothing you type anywhere. [How that works, and building it yourself](docs/playground.md)
+
+## Python toolkit
+
+```sh
+git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
+cd pantheon-research-lab
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+```
+
+On Windows, activate with `.venv\Scripts\activate`. The package is not on PyPI.
+
+**Command line**
+
+```sh
+echo "Aster Works reported FY2025 revenue of SGD 3.4 billion, up 12.3% from a year earlier." > source.txt
+echo "Aster Works' FY2025 revenue grew 21.3% to SGD 3.4 billion. The shares look undervalued." > report.txt
+pantheon verify --source source.txt --report report.txt
+```
 
 ```text
-Source   FY2025 revenue increased 12.3%. FY2025 operating margin reached 18.5%.
-Note     FY2025 revenue grew 21.3%. FY2025 operating margin reached 18.5%.
-         "FY2025 revenue increased 12.3%. FY2025 operating margin reached 18.5%."
+DIFFERS        revenue change (FY2025): 21.3%
+               source: 12.3%
+               The claim is 9 percentage points higher. The same digits appear in a different order.
+MATCH          revenue (FY2025): SGD 3.4 billion
+               source: SGD 3.4 billion
+               The figures agree.
+NOT CHECKED    The shares look undervalued
 
-Quotation          found word for word
-Revenue growth     21.3% vs 12.3%   discrepancy
-Operating margin   18.5% vs 18.5%   match
+2 figure(s): 1 matched, 1 discrepant, 0 unresolved. 1 passage(s) not checked.
+Both texts were read as being about Aster Works.
+Checked against the supplied source only. The source itself was not verified.
 ```
+
+Add `--json` for the full result. The exit code is 0 when everything matched, 1 for a disagreement, 2 for unreadable input and 3 when something still needs a reader.
+
+**Python**
+
+```python
+from pantheon_lab import verify
+
+result = verify(source_text, model_answer)
+print(result["outcome"])  # matched, discrepancy, unresolved or empty
+for finding in result["findings"]:
+    print(finding["status"], finding["claim"]["text"], finding["reason"])
+print(result["unchecked"])  # wording no rule could check
+```
+
+[check_model_answer.py](examples/check_model_answer.py) shows this around a model call. The [checker guide](docs/verification.md) covers the result format, the formulas and the rounding rules.
+
+### What it can and cannot do
+
+| It checks | It leaves to you |
+| --- | --- |
+| Amounts, rates and per-share figures, with currency, scale, sign and period | Whether the source itself is right |
+| Percent against percentage points | Causes, forecasts, advice and tone |
+| 20 standard calculations, such as margins, free cash flow and P/E | Tables, charts and unusual wording |
+| Quotations, word for word | What a quotation proves |
+
+It reads English and simplified Chinese prose with fixed rules, so it declines often. In our latest internal test on ordinary results text, it confirmed 34 of 84 correct reports, caught 37 of 89 wrong ones and passed the rest to a reader. [Test details](docs/verification.md#how-it-was-tested)
+
+A match means the figure and its wording agree with the source you supplied. It is not proof that a report is right.
+
+## Evaluation cases
+
+[110 short cases](evaluation/README.md) test whether a system can tell if a source supports a financial statement. They cover ten areas, including reporting periods, accounting consistency, missing evidence and digital assets. Each case has an answer and an explanation, and every company is invented. Use them with any model or tool:
+
+```sh
+pantheon benchmark --answers my-answers.jsonl
+pantheon benchmark --sample
+```
+
+This first edition is an open development set, not a hidden test or a ranking. The Lab's own checker answers 14 of the 110 cases and gets 13 right. It declines the rest, which need judgment or wording it does not have rules for. [Full results and how to score your own](evaluation/README.md)
 
 ## Skills
 
@@ -68,98 +147,40 @@ That installer sends its own anonymous usage data. Put `DISABLE_TELEMETRY=1` in 
 
 The plugin contains the three Skills only. The Python toolkit and the older demo in this repository are not installed with it.
 
-## Python toolkit
-
-Use Python 3.11 or 3.12. From a terminal on macOS or Linux, install from the clone. Everything runs locally without keys, inference or a database.
-
-```sh
-git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
-cd pantheon-research-lab
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-python examples/research_audit.py
-```
-
-```text
-Model B · citation anchored
-  revenue growth  21.3% vs 12.3%  discrepancy
-  operating margin  18.5% vs 18.5%  match
-Model C · citation not_found
-```
-
-<picture>
-  <source media="(max-width: 560px)" srcset="assets/audit-mobile.png" />
-  <img src="assets/research-audit.png" alt="The local audit highlights the source quotation, a matching digest and Model B’s revenue discrepancy of 21.3% versus 12.3%. Operating margin matches at 18.5%." />
-</picture>
-
-Model B quotes the source exactly and misstates revenue growth. Model C gets both figures right but supplies a quotation the Lab cannot find. The models also disagree on business quality, and the excerpt lacks a segment breakdown. Each finding calls for a different follow-up.
-
-### Python API
-
-```python
-from pantheon_lab import EvidencePack, audit_claims, bind_quote, compare_research
-from pantheon_lab.demo import sample
-
-data = sample()
-pack = EvidencePack(data["evidence"])
-text = pack.payload["text"]
-response = data["responses"][1]
-
-print(pack.verify(response["evidence_hash"]))  # matched
-print(bind_quote(text, response["quote"]).span)  # (0, 70)
-checks = audit_claims(response["research"], text, quote=response["quote"])
-print([item["status"] for item in checks["findings"]])  # ['discrepancy', 'match']
-print(checks["coverage"]["unresolved"])  # []
-report = compare_research(data["responses"], evidence=pack)
-print(report["disagreement_matrix"][0]["factor"])  # business_quality
-```
-
-The checker reads a small set of English metrics. From 1.1.0 it lists every sentence it could not read and asks for review, so one matching figure cannot clear a document. See [coverage](docs/verification.md#coverage).
-
-| Runnable example | What it checks | What still needs review |
-| --- | --- | --- |
-| [Evidence integrity](examples/verify_evidence.py) | Recompute a versioned JSON digest, inspect missing fields and age | Authenticity and delivery to each model |
-| [Citation binding](examples/verify_citations.py) | Locate one whole quotation and recover the original characters | Whether the passage supports the interpretation |
-| [Financial figures](examples/verify_financial_claims.py) | Compare signed values, units, metrics and explicit periods in short English excerpts | Issuer identity, implied periods, causality and derived calculations |
-| [Model comparison](examples/compare_models.py) | Compare factor verdicts, confidence spread, risk flags and evidence gaps | Accuracy and calibration. Agreement alone cannot rank models |
-
 ## Examples
 
-**Bring your own responses.** Export the synthetic template, edit the model fields locally, then generate a deterministic report. Preserve the original evidence identifiers. See the [input contract and limits](docs/verification.md) before changing the source.
+| Example | What it shows |
+| --- | --- |
+| [Check a model answer](examples/check_model_answer.py) | Send a draft back when a figure disagrees with its source |
+| [Compare several responses](examples/research_audit.py) | Audit figures and quotations across models. Accepts your own bundle with `--file` |
+| [Evidence integrity](examples/verify_evidence.py) | Hash evidence and spot missing or old inputs |
+| [Citation binding](examples/verify_citations.py) | Locate one quotation and recover the original characters |
+| [Financial figures](examples/verify_financial_claims.py) | Use the smaller `audit_claims` checker that ships with the Skill |
+| [Model comparison](examples/compare_models.py) | Compare verdicts, confidence and evidence gaps |
 
-```sh
-python examples/research_audit.py --template > bundle.json
-python examples/research_audit.py --file bundle.json --json > report.json
-```
-
-**Explore cached responses.** From the repository root, run `python backend/compare.py --case NVDA`. Try `MA` for weak evidence and `BTC` for an unavailable response. The Lab recomputes the NVDA and MA sample hashes. BTC has only a reported identifier. These historical fixtures illustrate behavior and carry no benchmark claims.
-
-**Open the optional workspace.** Run `docker compose up --build` with recent Docker Compose and no `.env`. Open [the local workspace](http://localhost:5173) to inspect citations, switch responses or export JSON. Choose **Five models** for the cached cases or **Examples** for other research workflows. For native development see [backend](backend/README.md) and [frontend](frontend/README.md).
+[Comparing several model responses](docs/response-audits.md) explains the bundle format. An older web workspace for cached model responses runs with `docker compose up --build` at [localhost:5173](http://localhost:5173). See the [backend](backend/README.md) and [frontend](frontend/README.md) notes.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    E[Evidence JSON] --> H[Recompute digest]
-    R[Model responses] --> H
-    H -->|Identifiers match| C[Factor comparison]
-    H -->|Source text available| Q[Quote spans]
-    H -->|Source text available| F[Financial figures]
-    Q --> A[Review findings]
-    F --> A
-    C --> A
-    A --> O[Python / JSON / workspace]
+    S[Source text] --> F[Read figures, units, periods and wording]
+    R[Report] --> F
+    F --> C[Compare or recalculate]
+    R --> Q[Find quotations]
+    C --> A[Matches and disagreements]
+    Q --> A
+    F --> N[Everything not checked]
 ```
 
-Pantheon Research contributed the quotation boundaries and JSON hashing primitives. The Lab adapts financial figure normalization with stricter signed decimal checks and reuses its original comparison engine. Aster Works and Models A–C are educational inventions. See [verification details](docs/verification.md) and the separate [Pantheon Research architecture](https://github.com/0xjacobzhao-byte/pantheon-research-overview).
+The Playground, the Python package and the command line run the same code. Browser tests repeat all 110 evaluation cases and require the same results as Python.
 
-The Lab runs independently. [Pantheon Research](https://pantheon-research.com/) keeps its investment engines, models, scoring policies, production pipelines and commercial platform closed source. The Lab does not reproduce its ratings, decisions or forecasts. [Product overview](https://github.com/0xjacobzhao-byte/pantheon-research-overview)
+The Lab is independent of the [Pantheon Research](https://pantheon-research.com/) platform, whose models, scoring rules and data pipelines remain closed source. The Lab does not reproduce its ratings, decisions or forecasts. [Product overview](https://github.com/0xjacobzhao-byte/pantheon-research-overview)
 
 ## Contributing
 
-Start with a number format, citation edge case, redistributable fixture, model adapter or report improvement. Include a focused test and explain what the check cannot infer. After the editable install, run `python -m pip install pytest` and `python -m pytest -q tests`. For web changes run the [backend](backend/README.md) and [frontend](frontend/README.md) checks too. Keep private inputs, credentials and licensed datasets out of commits.
+New evaluation cases, wording the checker misreads and clearer explanations are all useful. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If a check here saves you a mistake, a star helps others find the project.
 
-[Apache-2.0](LICENSE) · Founded by [Jacob Zhao](https://github.com/0xjacobzhao-byte) · Research and education only.
+[Apache-2.0](LICENSE) · Founded by [Jacob Zhao](https://github.com/0xjacobzhao-byte) · Research and education only. Nothing here is investment advice.

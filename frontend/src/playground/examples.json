@@ -1,0 +1,74 @@
+[
+  {
+    "id": "digits",
+    "label": "Swapped digits",
+    "source": "Aster Works reported FY2025 revenue of SGD 3.4 billion, up 12.3% from a year earlier. Operating margin reached 18.5%. Net profit was SGD 410 million.",
+    "report": "Aster Works' FY2025 revenue grew 21.3% to SGD 3.4 billion. Operating margin was 18.5%, and net profit came to SGD 410 million."
+  },
+  {
+    "id": "quote",
+    "label": "Real quote, wrong claim",
+    "source": "Tavrell Foods reported Q3 2025 revenue of HKD 5.2 billion, up 4% year on year. Operating margin narrowed to 9.6% from 11.2% a year earlier, reflecting higher freight costs.",
+    "report": "“Operating margin narrowed to 9.6%,” the company said. In Q3 2025, Tavrell Foods' operating margin rose to 11.2% and revenue increased 4% year on year."
+  },
+  {
+    "id": "scale",
+    "label": "Million or billion",
+    "caseId": "cur-01",
+    "source": "Net debt at Kestrel Harbour Utilities stood at USD 2,340 million on 30 June 2024, down from USD 2,610 million six months earlier.",
+    "report": "At 30 June 2024, Kestrel Harbour Utilities carried net debt of USD 2.34 million, less than it had six months earlier."
+  },
+  {
+    "id": "points",
+    "label": "Percent or points",
+    "source": "Cobalt Reach's operating margin rose to 25% in FY2025 from 20% in FY2024. Revenue increased 8% to EUR 640 million.",
+    "report": "Cobalt Reach's operating margin rose 5% in FY2025. Revenue increased 8% to EUR 640 million."
+  },
+  {
+    "id": "period",
+    "label": "Quarter or full year",
+    "caseId": "per-01",
+    "source": "Solvenne Cosmetics reported revenue of EUR 212 million for the fourth quarter of 2024. Full-year 2024 revenue was EUR 790 million.",
+    "report": "Solvenne Cosmetics' revenue for the whole of 2024 was EUR 212 million."
+  },
+  {
+    "id": "cash",
+    "label": "Recalculated cash flow",
+    "source": "Quillon Packaging reported operating cash flow of USD 146 million and capital expenditure of USD 171 million in 2024. It also received USD 60 million from selling a subsidiary.",
+    "report": "Quillon Packaging's free cash flow was USD 35 million in 2024.",
+    "note": "146 − 171 + 60 = 35. The report added the proceeds of the sale, which free cash flow does not normally include. Operations and investment used USD 25 million more than they brought in."
+  },
+  {
+    "id": "chinese",
+    "label": "Chinese source",
+    "source": "青禾科技2025财年营业收入为34.2亿元，同比增长12.3%。净利润为4.1亿元，毛利率为38.5%。",
+    "report": "Qinghe Technology's FY2025 revenue was RMB 34.2 billion, up 12.3% year on year. Net profit was RMB 410 million and gross margin was 38.5%.",
+    "company": "Qinghe Technology, 青禾科技"
+  },
+  {
+    "id": "altered",
+    "label": "Altered quotation",
+    "caseId": "quo-02",
+    "source": "The chief executive of Ambergate Chemicals told investors: \"We expect demand in coatings to stay soft through the first half, and we have lowered production accordingly.\" Coatings volumes fell 6% in the quarter.",
+    "report": "The chief executive of Ambergate Chemicals told investors: \"We expect demand in coatings to stay firm through the first half.\""
+  },
+  {
+    "id": "dividend",
+    "label": "One-off dividend",
+    "source": "Harbour Lane Trust paid FY2025 dividends per share of SGD 0.45, including a one-off special dividend of SGD 0.20 after a property sale. The share price was SGD 9.00.",
+    "report": "Harbour Lane Trust's dividend yield is 5%. Investors can expect the same income every year.",
+    "note": "The 5% yield is correct arithmetic, but SGD 0.20 of the SGD 0.45 came from a property sale that will not repeat. Without it the yield is about 2.8%. The source gives no reason to expect the same income every year."
+  },
+  {
+    "id": "mixed",
+    "label": "Mixed report",
+    "source": "Aster Works reported FY2025 revenue of SGD 3.4 billion, up 12.3% from a year earlier. Operating margin reached 18.5%. Net profit was SGD 410 million. Management said demand in Vietnam was stable.",
+    "report": "Aster Works had a strong FY2025. Revenue rose 12.3% to SGD 34 billion, driven by new customers in Vietnam. Operating margin was 18.5%. Free cash flow was SGD 290 million. The shares look undervalued."
+  },
+  {
+    "id": "clean",
+    "label": "Every figure matches",
+    "source": "Aster Works reported FY2025 revenue of SGD 3.4 billion, up 12.3% from a year earlier. Operating margin reached 18.5%. Net profit was SGD 410 million.",
+    "report": "In FY2025, revenue at Aster Works rose 12.3% to SGD 3.4 billion. Operating margin was 18.5% and net profit was SGD 410 million."
+  }
+]

@@ -29,6 +29,9 @@ pnpm-debug.log*
 
 # Frontend build
 frontend/dist/
+frontend/dist-playground/
+frontend/.playground/
+frontend/src/playground/generated.json
 
 # IDE / tooling
 .vscode/
