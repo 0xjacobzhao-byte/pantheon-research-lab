@@ -1,0 +1,18 @@
+{
+  "name": "pantheon-research-skills",
+  "version": "1.0.0",
+  "description": "Verify financial claims, analyse macro regimes and review equity valuations",
+  "author": {
+    "name": "Pantheon Research",
+    "url": "https://pantheon-research.com/"
+  },
+  "homepage": "https://github.com/0xjacobzhao-byte/pantheon-research-lab",
+  "repository": "https://github.com/0xjacobzhao-byte/pantheon-research-lab",
+  "license": "Apache-2.0",
+  "keywords": ["finance", "fact-checking", "valuation", "macro", "research"],
+  "skills": [
+    "./financial-claim-verification",
+    "./macro-regime-analysis",
+    "./equity-valuation-review"
+  ]
+}

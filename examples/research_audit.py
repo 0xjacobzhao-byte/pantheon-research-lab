@@ -24,6 +24,11 @@ def summary(data, report):
             )
         if not audit["findings"]:
             print("  No supported figures detected")
+        for f in audit["findings"]:
+            if f["source_unread"]:
+                print("  Source sentence also says:", "; ".join(f["source_unread"]))
+        for gap in audit["coverage"]["unresolved"]:
+            print("  Not checked:", gap["text"])
     for row in report["disagreement_matrix"]:
         print("Disagreement", row["factor"], row["verdicts"])
     print("Missing", report["missing_evidence"]["all_missing_evidence"])

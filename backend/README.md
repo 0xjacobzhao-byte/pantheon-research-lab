@@ -1,6 +1,6 @@
 # Pantheon Research Lab API
 
-The [standalone package](../README.md#quick-start) works without FastAPI. For the optional web workspace, run these commands from the repository root in a Python 3.11 or 3.12 virtual environment.
+The [standalone package](../README.md#python-toolkit) works without FastAPI. For the optional web workspace, run these commands from the repository root in a Python 3.11 or 3.12 virtual environment.
 
 ```sh
 cd backend

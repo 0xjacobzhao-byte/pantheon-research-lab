@@ -24,9 +24,26 @@ Freshness uses calendar days and a caller-selected limit. Missing dates yield `u
 
 Use short, single-issuer English passages with a metric before each figure. Repeat the period in each sentence. Supported labels include revenue, revenue growth, operating margin, earnings, earnings per share, net income and credit losses. Explicit years, FY2025 and Q1 2025 are examples of period labels. Multiple periods in a sentence, unrecognized qualifiers, conditional wording or conflicting directions can require review.
 
-The parser recognizes decimal points, comma grouping, signed amounts, USD (including $), EUR, GBP, AUD and CAD prefixes, thousand through trillion scales, percentages, percentage points and basis points. One percentage point equals 100 basis points. A percent change has a different unit. Comparison uses signed decimal equality without implicit rounding, exchange rates or inferred table scales. A bare number directly linked to a recognized metric is flagged for review without inferring units. Bare counts, accounting parentheses, ranges, complex tables, currency suffixes and multilingual numeric prose are outside the supported grammar. Unsupported text may be skipped. An empty result needs review.
+The parser recognizes decimal points, comma grouping, signed amounts, USD (including $), EUR, GBP, AUD and CAD prefixes, thousand through trillion scales, percentages, percentage points and basis points. One percentage point equals 100 basis points. A percent change has a different unit. Comparison uses signed decimal equality without implicit rounding, exchange rates or inferred table scales. A bare number directly linked to a recognized metric is flagged for review without inferring units. Bare counts, accounting parentheses, ranges, complex tables, currency suffixes and multilingual numeric prose are outside the supported grammar. Text outside the grammar is not compared. It is listed under `coverage`.
 
 `bind_quote` is case-sensitive. Whitespace runs may vary. A unique whole occurrence returns `anchored` and the original substring. Offsets count Python Unicode characters, starting at zero and excluding the end. Multiple valid occurrences, including overlaps, return `ambiguous`. The other outcomes are `not_found` and `invalid`. In `audit_claims`, an omitted quote is `missing`. Each finding's `in_quote` checks containment of the **source figure** within the quotation. A matching figure can still need review if it lies outside the quote. Neither check resolves issuer identity, causal statements or the economic meaning of a passage.
+
+## Coverage
+
+Since 1.1.0, `audit_claims` accounts for every sentence and list item in the research text. One matching figure no longer clears a document.
+
+```python
+source = "Revenue growth was 12.3%."
+result = audit_claims(source + " P/E of 15x.", source, quote=source)
+print(result["review"])  # True
+print(result["coverage"]["unresolved"])  # [{'text': 'P/E of 15x', 'span': (26, 36)}]
+```
+
+`checked` counts figures that were compared, whatever the outcome. `unresolved` lists passages and leftover wording that no figure check explains, with character spans. This includes words inside a matched sentence, such as "in Asia" or "never". `references` lists bare location labels such as "See page 99." `complete` is true only when at least one figure was found, every figure was compared and nothing is unresolved. `review` is true whenever `complete` is false. `note` states the result in words.
+
+Each finding also has `source_unread`. It lists wording in the matched source sentence that the check could not read, such as a region the claim left out. It covers the matched sentence and any quoted sentence. A correction elsewhere in the source is not detected. A figure next to brackets, quotation marks or other symbols, or with a typographic dash as its sign, always needs review. A match with unread source wording needs review. Growth in net income, earnings and earnings per share is now a separate metric from the amount, as revenue growth already was. A growth rate is never compared with an amount.
+
+These rules read words, not meaning. They reduce silent omissions and cannot show that a document is accurate.
 
 ## Structured responses
 

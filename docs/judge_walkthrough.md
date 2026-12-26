@@ -1,5 +1,7 @@
 # Judge Walkthrough
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 A 10-minute path through this repository for a human judge or an AI reviewer.
 Everything here runs **offline with no secrets**; live mode is optional.
 

@@ -1,5 +1,7 @@
 # Architecture
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## Production High-Level Architecture
 
 This document is the **textual source of truth** for the approved architecture

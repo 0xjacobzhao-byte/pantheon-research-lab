@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pantheon-lab"
-version = "1.0.0"
+version = "1.1.0"
 description = "Offline financial claim, citation and research comparison tools"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}

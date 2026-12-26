@@ -1,5 +1,7 @@
 # BUIDL_QUESTS 2026 — OpenArena Submission Copy
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Copy-ready text matching the OpenArena submission form, preserving the full
 substance of the submitted hackathon answers. Fields requiring private
 information use `[PLACEHOLDER]` markers — fill these in yourself; do not commit

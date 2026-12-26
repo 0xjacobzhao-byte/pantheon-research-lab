@@ -1,5 +1,7 @@
 # Demo Flow
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## Prerequisites
 
 1. Copy `.env.example` to `.env`

@@ -1,5 +1,7 @@
 # Safe Claims & Non-Claims
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 A single, explicit ledger of what this repository **does** and **does not**
 claim — so judges (human or AI) never have to guess, and nothing here is an
 overclaim.

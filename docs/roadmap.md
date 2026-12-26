@@ -1,5 +1,7 @@
 # Roadmap — From Research OS to Controlled Execution
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## 1. Roadmap Principle
 
 > Strategy first. Information second. Signal third. Execution last.

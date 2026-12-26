@@ -1,5 +1,7 @@
 # Judge Evidence Guide
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 **Pantheon Research — BUIDL_QUESTS 2026.** A reproducible verification path,
 ordered so the product — not any single cloud or model provider — is the
 identity under inspection.
