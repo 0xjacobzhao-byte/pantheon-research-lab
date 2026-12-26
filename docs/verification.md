@@ -1,54 +1,121 @@
-# Auditing a local response bundle
+# The checker
 
-Use [the CLI](../examples/research_audit.py) with `--template` to inspect a complete example. The browser shows the synthetic case. Use Python or `--file` for private inputs. Keep both input and report files outside version control because reports can include source passages.
-
-## Evidence identity
-
-`EvidencePack.from_json("source.json")` takes a nonempty JSON object. Put the issuer in `ticker`, the excerpt in `text`, its reference in `source`, the observation date in `observed` (YYYY-MM-DD) and known gaps in `missing` (list of strings). These optional fields are part of the hashed payload. The expected identifier belongs outside it.
+`verify(source, report)` reads both texts with fixed rules, pairs each figure in the report with the source, and lists what it could not check. It uses no model and no network. The [Playground](playground.md), the command line and the Python function run the same code.
 
 ```python
-from datetime import date
-from pantheon_lab import EvidencePack
-from pantheon_lab.demo import REFERENCE, SOURCE
+from pantheon_lab import verify
 
-pack = EvidencePack(SOURCE, declared=REFERENCE)
-print(pack.verify())  # matched
-print(pack.quality(as_of=date(2026, 3, 31), max_age_days=30))
+source = "Aster Works reported FY2025 revenue of SGD 3.4 billion, up 12.3% from a year earlier."
+report = "Aster Works' FY2025 revenue grew 21.3%. The shares look undervalued."
+result = verify(source, report)
+print(result["outcome"])  # discrepancy
+print(result["findings"][0]["reason"])
+# The claim is 9 percentage points higher. The same digits appear in a different order.
+print(result["unchecked"][0]["text"])  # The shares look undervalued
 ```
 
-`verify()` returns `missing` without a reference. A disagreeing declaration or additional argument yields `mismatch`. Record the digest of the evidence when preparing inputs. Do not replace an old response identifier with the latest digest. The default `utf8-v1` hashes sorted compact JSON with literal Unicode. Use `format="evidence-1.0"` for the original Lab equity payload with ASCII escapes, excluding the provenance envelope. Both use SHA-256 with the `sha256:` prefix. Numbers follow Python JSON serialization, so `1` and `1.0` differ. No Unicode normalization occurs. Duplicate file keys, nonfinite numbers and non-JSON types are rejected.
-
-Freshness uses calendar days and a caller-selected limit. Missing dates yield `unknown` and later observations yield `future`. Check age separately before relying on a historical match. Digest consistency cannot authenticate a source or prove a model read it.
-
-## Numbers and citations
-
-Use short, single-issuer English passages with a metric before each figure. Repeat the period in each sentence. Supported labels include revenue, revenue growth, operating margin, earnings, earnings per share, net income and credit losses. Explicit years, FY2025 and Q1 2025 are examples of period labels. Multiple periods in a sentence, unrecognized qualifiers, conditional wording or conflicting directions can require review.
-
-The parser recognizes decimal points, comma grouping, signed amounts, USD (including $), EUR, GBP, AUD and CAD prefixes, thousand through trillion scales, percentages, percentage points and basis points. One percentage point equals 100 basis points. A percent change has a different unit. Comparison uses signed decimal equality without implicit rounding, exchange rates or inferred table scales. A bare number directly linked to a recognized metric is flagged for review without inferring units. Bare counts, accounting parentheses, ranges, complex tables, currency suffixes and multilingual numeric prose are outside the supported grammar. Text outside the grammar is not compared. It is listed under `coverage`.
-
-`bind_quote` is case-sensitive. Whitespace runs may vary. A unique whole occurrence returns `anchored` and the original substring. Offsets count Python Unicode characters, starting at zero and excluding the end. Multiple valid occurrences, including overlaps, return `ambiguous`. The other outcomes are `not_found` and `invalid`. In `audit_claims`, an omitted quote is `missing`. Each finding's `in_quote` checks containment of the **source figure** within the quotation. A matching figure can still need review if it lies outside the quote. Neither check resolves issuer identity, causal statements or the economic meaning of a passage.
-
-## Coverage
-
-Since 1.1.0, `audit_claims` accounts for every sentence and list item in the research text. One matching figure no longer clears a document.
+The checker finds the company name in the opening sentence of the source. If it cannot, a name on one side only leads to review. Pass the name yourself to avoid that, with every form the texts use:
 
 ```python
-source = "Revenue growth was 12.3%."
-result = audit_claims(source + " P/E of 15x.", source, quote=source)
-print(result["review"])  # True
-print(result["coverage"]["unresolved"])  # [{'text': 'P/E of 15x', 'span': (26, 36)}]
+verify(source, report, subject=["Qinghe Technology", "青禾科技"])
 ```
 
-`checked` counts figures that were compared, whatever the outcome. `unresolved` lists passages and leftover wording that no figure check explains, with character spans. This includes words inside a matched sentence, such as "in Asia" or "never". `references` lists bare location labels such as "See page 99." `complete` is true only when at least one figure was found, every figure was compared and nothing is unresolved. `review` is true whenever `complete` is false. `note` states the result in words.
+On the command line, repeat `--subject`. Each text can hold up to 200,000 characters.
 
-Each finding also has `source_unread`. It lists wording in the matched source sentence that the check could not read, such as a region the claim left out. It covers the matched sentence and any quoted sentence. A correction elsewhere in the source is not detected. A figure next to brackets, quotation marks or other symbols, or with a typographic dash as its sign, always needs review. A match with unread source wording needs review. Growth in net income, earnings and earnings per share is now a separate metric from the amount, as revenue growth already was. A growth rate is never compared with an amount.
+## Results
 
-These rules read words, not meaning. They reduce silent omissions and cannot show that a document is accurate.
+`outcome` describes the whole report.
 
-## Structured responses
+| Outcome | Meaning |
+| --- | --- |
+| `matched` | Every figure and quotation matched, and no wording was left over |
+| `discrepancy` | At least one figure disagrees, or a quotation was changed |
+| `unresolved` | No conflict was found, but something still needs a reader |
+| `empty` | There was nothing to check |
 
-A bundle contains `evidence` and an array of `responses`. Each response uses the [ModelOverlay schema](../backend/pantheon_lab/schema.py). Provide a distinct `provider` label, `model`, `ticker`, `market` (defaults to US), `data_state` and the original `evidence_hash`. Use `CACHED` or `AVAILABLE` with an explicit `business_quality.verdict` for comparable outputs. Optional fields include `research`, `quote`, `confidence` between zero and one, `red_flags` and `missing_evidence`. Use `NOT_GENERATED` for absent output. Never fill a missing verdict with a neutral one.
+Each entry in `findings` has a `status`.
 
-`compare_research` rejects conflicting identities and evidence versions. It marks shared identifiers alone as `self_reported` and hash matches against supplied content as `recomputed`. Text audits require source text and a usable response with research or a quote. A factor is comparable when at least two usable responses supply verdicts. The agreement score counts unanimous comparable factors divided by comparable factors, or null if there are none. Risk themes use a simple word-prefix heuristic. Inspect the reported flags and notes directly. Confidence spread measures differences in self-reports.
+| Status | Meaning |
+| --- | --- |
+| `match` | The figure is in the source, or follows from it by a listed calculation |
+| `discrepancy` | The source gives a different figure for the same measure and period |
+| `unit_mismatch` | For example, a change of 5 percentage points reported as 5% |
+| `period_mismatch` | The source covers another period or another comparison |
+| `unsupported` | The source has no such measure |
+| `ambiguous` | The source gives several figures that could apply |
+| `review` | The rules cannot settle it. `reason` says why |
 
-The original `python backend/compare.py --file responses.json` accepts a bare array with at least two usable responses and has no source document. For end-to-end checks use the [bundle workflow](../README.md#examples).
+An entry also holds the claim and source text with character positions, the calculation, and `notes` about anything the checker assumed. `unchecked` lists wording that no rule could read. `quotes` reports each quotation as `anchored`, `altered`, `not_found`, `ambiguous` or `invalid`. Positions count Python characters from zero. The end is not included.
+
+## What it reads
+
+English and simplified Chinese prose, with these measures:
+
+- **Income:** revenue, gross and operating profit, EBITDA, net income, earnings and dividends per share
+- **Cash and balance sheet:** operating and free cash flow, capital expenditure, cash, debt, assets, liabilities, equity
+- **Market:** share price, share count, market value, enterprise value, common multiples, token price and supply
+- **Economy:** policy rate, inflation, unemployment, GDP
+
+It handles thousands to trillions, 万 and 亿, major currencies, percent, percentage points, basis points, accounting brackets, and calendar, fiscal, quarterly and dated periods. For any other measure, it compares figures only when both texts use the same words.
+
+It does not read tables, charts, footnotes or images.
+
+## Calculations
+
+When the source does not state a figure, the checker can recalculate it from stated inputs for matching periods.
+
+| Figure | Calculation |
+| --- | --- |
+| Growth, or change in points | Later figure against the earlier one |
+| Gross, operating, EBITDA, net and free cash flow margin | Profit or cash flow ÷ revenue |
+| Payout ratio | Dividend per share ÷ earnings per share |
+| Dividend yield | Annual dividend per share ÷ share price |
+| Price to earnings, to book, to sales | Share price ÷ earnings or book value per share. Market value ÷ revenue |
+| EV/EBITDA, net debt to EBITDA | Enterprise value or net debt ÷ annual EBITDA |
+| Debt to equity | Total debt ÷ total equity |
+| Free cash flow | Operating cash flow − capital expenditure |
+| Net debt | Total debt − cash |
+| Total equity | Total assets − total liabilities |
+| Operating profit | EBITDA − depreciation and amortisation |
+| Gross profit | Revenue − cost of sales |
+| Market value | Share price × shares outstanding, or token price × circulating supply |
+| Fully diluted value | Token price × total supply |
+
+These are common definitions. A company may define a measure differently, and its own definition comes first.
+
+## Rounding
+
+Arithmetic uses exact decimals. A report may round the source: 3.4 billion matches 3.42 billion, as long as the rounding moves the figure by no more than 5%. Coarser rounding needs a reader. So does a report that is more precise than its source, because the extra digits cannot be checked. A calculated figure must match at the precision the report uses. If the source inputs are themselves rounded and the difference could come from that, the result is `review`.
+
+A few conventions are assumed and shown in `notes`. A bare `$` matches US dollars, and a bare 元 matches renminbi, unless either text names another dollar. A figure without a date is read as the period of the results heading or opening sentence, or of an earlier result when no other period is named. The note then says so.
+
+Market prices and share counts used together must not have different dates. When the source says "about" or "approximately", an exact claim close to it goes to a reader.
+
+## Limits
+
+- The source is taken as given. The checker cannot tell whether it is genuine, current or complete.
+- A match covers the figure and the wording next to it. It does not cover causes, forecasts, advice or tone.
+- Rules read words, not meaning. Unusual phrasing can still be misread, in either direction. Please [report it](https://github.com/0xjacobzhao-byte/pantheon-research-lab/issues) with an invented example.
+- Doubt leads to `review`, so expect many correct reports to need a reader.
+- If the source mentions a correction, matching figures need review, because the correction may apply to them.
+
+## How it was tested
+
+An AI reviewer that did not write the checker wrote three batches of invented source and report pairs. It fixed every label before it saw any output. Each batch led to fixes and then became a regression test, so only the first run of a batch is a fair measure.
+
+First run of the last batch, 191 pairs of ordinary results text in English and Chinese:
+
+| | Count |
+| --- | ---: |
+| Correct reports confirmed | 34 of 84 |
+| Correct reports flagged as wrong | 0 of 84 |
+| Wrong reports flagged | 37 of 89 |
+| Wrong or unsupported reports confirmed | 0 of 107 |
+
+All other reports were passed to a reader. The zeros are not an accuracy rate. One reviewer wrote these texts, and extra probes after the run found a mistake the batch had missed: a forecast year could be attached to an undated result. That is fixed and tested. The previous batch, written to break the checker, had been wrongly confirmed in 24 of 99 cases before its fixes.
+
+This was internal, AI-assisted testing, not an external audit. About 1,000 pairs from this work are in [`tests/data`](../tests/data/verify_pairs.jsonl). The [evaluation cases](../evaluation/README.md) are a separate and harder set.
+
+## Older functions
+
+`audit_claims` is the smaller checker that ships with the [financial-claim-verification](../skills/financial-claim-verification/SKILL.md) Skill. `EvidencePack`, `bind_quote` and `compare_research` handle evidence hashes, quotation positions and several model responses. They are covered in [Comparing several model responses](response-audits.md).
