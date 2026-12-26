@@ -168,7 +168,10 @@ export function Playground() {
           Pantheon Research Lab
         </a>
         <nav aria-label="Project">
-          <a href={`${REPO}/blob/main/docs/verification.md`}>How it works</a>
+          <a href="./" aria-current="page">
+            Check a report
+          </a>
+          <a href="./false-alpha/">False Alpha</a>
           <a href={REPO}>GitHub</a>
         </nav>
       </header>
@@ -340,7 +343,8 @@ export function Playground() {
             <h2>Use it in Python</h2>
             <p>The same rules run in a library and a command line tool, with no API key.</p>
             <p>
-              <a href={`${REPO}#readme`}>Install the package</a>
+              <a href={`${REPO}#readme`}>Install the package</a> or{" "}
+              <a href={`${REPO}/blob/main/docs/verification.md`}>see how the checks work</a>
             </p>
           </div>
         </section>

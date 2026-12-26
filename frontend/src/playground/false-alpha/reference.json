@@ -1,0 +1,386 @@
+{
+ "seed": 2026,
+ "markets": 400,
+ "setups": [
+  {
+   "edge": 0.0,
+   "trials": 40,
+   "search": "random",
+   "shown": 0.4362,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 284,
+    "count": 12,
+    "replay": 17,
+    "holdout": 10
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 40,
+   "search": "adaptive",
+   "shown": 0.459,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 317,
+    "count": 16,
+    "replay": 17,
+    "holdout": 8
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 100,
+   "search": "random",
+   "shown": 0.5111,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 372,
+    "count": 9,
+    "replay": 16,
+    "holdout": 21
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 100,
+   "search": "adaptive",
+   "shown": 0.6676,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 398,
+    "count": 109,
+    "replay": 23,
+    "holdout": 16
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 200,
+   "search": "random",
+   "shown": 0.5644,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 395,
+    "count": 9,
+    "replay": 18,
+    "holdout": 15
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 200,
+   "search": "adaptive",
+   "shown": 0.8271,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 400,
+    "count": 257,
+    "replay": 17,
+    "holdout": 16
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 500,
+   "search": "random",
+   "shown": 0.6203,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 399,
+    "count": 6,
+    "replay": 21,
+    "holdout": 16
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 500,
+   "search": "adaptive",
+   "shown": 1.0169,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 400,
+    "count": 364,
+    "replay": 18,
+    "holdout": 13
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 1000,
+   "search": "random",
+   "shown": 0.66,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 400,
+    "count": 10,
+    "replay": 27,
+    "holdout": 16
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.0,
+   "trials": 1000,
+   "search": "adaptive",
+   "shown": 1.1168,
+   "truth": -0.0364,
+   "passed": {
+    "backtest": 400,
+    "count": 383,
+    "replay": 23,
+    "holdout": 19
+   },
+   "real": {
+    "backtest": 0,
+    "count": 0,
+    "replay": 0,
+    "holdout": 0
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 40,
+   "search": "random",
+   "shown": 0.5146,
+   "truth": 0.0716,
+   "passed": {
+    "backtest": 345,
+    "count": 46,
+    "replay": 59,
+    "holdout": 27
+   },
+   "real": {
+    "backtest": 266,
+    "count": 39,
+    "replay": 48,
+    "holdout": 23
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 40,
+   "search": "adaptive",
+   "shown": 0.5229,
+   "truth": 0.0609,
+   "passed": {
+    "backtest": 340,
+    "count": 59,
+    "replay": 61,
+    "holdout": 33
+   },
+   "real": {
+    "backtest": 259,
+    "count": 50,
+    "replay": 55,
+    "holdout": 25
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 100,
+   "search": "random",
+   "shown": 0.5905,
+   "truth": 0.0806,
+   "passed": {
+    "backtest": 396,
+    "count": 43,
+    "replay": 67,
+    "holdout": 30
+   },
+   "real": {
+    "backtest": 304,
+    "count": 39,
+    "replay": 58,
+    "holdout": 24
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 100,
+   "search": "adaptive",
+   "shown": 0.7616,
+   "truth": 0.1008,
+   "passed": {
+    "backtest": 400,
+    "count": 223,
+    "replay": 76,
+    "holdout": 42
+   },
+   "real": {
+    "backtest": 329,
+    "count": 194,
+    "replay": 69,
+    "holdout": 39
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 200,
+   "search": "random",
+   "shown": 0.6436,
+   "truth": 0.083,
+   "passed": {
+    "backtest": 400,
+    "count": 48,
+    "replay": 76,
+    "holdout": 38
+   },
+   "real": {
+    "backtest": 297,
+    "count": 40,
+    "replay": 58,
+    "holdout": 33
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 200,
+   "search": "adaptive",
+   "shown": 0.9537,
+   "truth": 0.1261,
+   "passed": {
+    "backtest": 400,
+    "count": 347,
+    "replay": 97,
+    "holdout": 41
+   },
+   "real": {
+    "backtest": 351,
+    "count": 314,
+    "replay": 91,
+    "holdout": 40
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 500,
+   "search": "random",
+   "shown": 0.7074,
+   "truth": 0.0942,
+   "passed": {
+    "backtest": 400,
+    "count": 59,
+    "replay": 83,
+    "holdout": 37
+   },
+   "real": {
+    "backtest": 313,
+    "count": 53,
+    "replay": 73,
+    "holdout": 36
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 500,
+   "search": "adaptive",
+   "shown": 1.156,
+   "truth": 0.1536,
+   "passed": {
+    "backtest": 400,
+    "count": 395,
+    "replay": 94,
+    "holdout": 51
+   },
+   "real": {
+    "backtest": 367,
+    "count": 363,
+    "replay": 89,
+    "holdout": 49
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 1000,
+   "search": "random",
+   "shown": 0.7538,
+   "truth": 0.1001,
+   "passed": {
+    "backtest": 400,
+    "count": 70,
+    "replay": 86,
+    "holdout": 41
+   },
+   "real": {
+    "backtest": 326,
+    "count": 64,
+    "replay": 76,
+    "holdout": 37
+   }
+  },
+  {
+   "edge": 0.5,
+   "trials": 1000,
+   "search": "adaptive",
+   "shown": 1.2559,
+   "truth": 0.1614,
+   "passed": {
+    "backtest": 400,
+    "count": 400,
+    "replay": 96,
+    "holdout": 35
+   },
+   "real": {
+    "backtest": 377,
+    "count": 377,
+    "replay": 96,
+    "holdout": 34
+   }
+  }
+ ]
+}

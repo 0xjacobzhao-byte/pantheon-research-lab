@@ -20,7 +20,7 @@ To start it, open a terminal in this folder and run:
     python3 -m http.server 8000
 
 On Windows, use "py -m http.server 8000". Then open http://localhost:8000
-in a current browser.
+in a current browser. False Alpha is at http://localhost:8000/false-alpha/
 
 Opening index.html directly does not work, because browsers do not load the
 checker from file addresses.
