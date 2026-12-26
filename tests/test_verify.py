@@ -800,3 +800,58 @@ def test_a_long_lead_does_not_hide_the_speaker():
     )
     result = verify(f"{lead} said {quote}", f"The company said {quote}")
     assert result["quotes"][0]["status"] == "ambiguous"
+
+
+@pytest.mark.parametrize(
+    ("price", "shares", "claim", "outcome"),
+    [
+        ("on 1 July 2025", "on 1 July 2025", "On 1 July 2025, market cap", "matched"),
+        (
+            "on 1 January 2025",
+            "on 1 July 2025",
+            "On 1 July 2025, market cap",
+            "unresolved",
+        ),
+        ("", "on 1 July 2025", "On 1 July 2025, market cap", "unresolved"),
+        ("on 1 January 2025", "on 1 July 2025", "Market cap", "unresolved"),
+        ("", "", "Market cap", "matched"),
+    ],
+)
+def test_market_inputs_must_share_a_date(price, shares, claim, outcome):
+    source = f"The share price was USD 10 {price}. Shares outstanding were 100 million {shares}."
+    result = verify(source.replace(" .", "."), f"{claim} was USD 1 billion.")
+    assert result["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
+    ("source", "claim", "status"),
+    [
+        (
+            "Revenue was about SGD 100 million in 2025. Gross profit was SGD 40 million in 2025.",
+            "Gross margin was 40% in 2025.",
+            "review",
+        ),
+        (
+            "Revenue was about SGD 100 million in 2025. Gross profit was SGD 40 million in 2025.",
+            "Gross margin was 41% in 2025.",
+            "review",
+        ),
+        (
+            "Revenue was about SGD 100 million in 2025. Gross profit was SGD 40 million in 2025.",
+            "Gross margin was 70% in 2025.",
+            "discrepancy",
+        ),
+        (
+            "Revenue was about SGD 100 million in 2025.",
+            "Revenue was SGD 103 million in 2025.",
+            "review",
+        ),
+        (
+            "Revenue was about SGD 100 million in 2025.",
+            "Revenue was SGD 120 million in 2025.",
+            "discrepancy",
+        ),
+    ],
+)
+def test_an_approximate_source_settles_only_large_gaps(source, claim, status):
+    assert verify(source, claim)["findings"][0]["status"] == status

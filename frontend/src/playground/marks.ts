@@ -88,6 +88,7 @@ export function pieces(text: string, marks: Mark[]): Piece[] {
   });
 }
 
+const minus = /^\s*[(（]?\s*[-−–]|^\s*[(（]/;
 const cjk = /[\u3400-\u9fff]/;
 
 /** The report with one figure replaced by the source figure, when both use one notation. */
@@ -96,6 +97,9 @@ export function withSourceFigure(finding: Finding, report: string): string | nul
   if (status !== "discrepancy" || !source || claim.unit !== source.unit) return null;
   if (cjk.test(claim.text) !== cjk.test(source.text)) return null;
   if (claim.text === source.text) return null;
+  // "A loss of 20" is negative in words, so its digits alone would lose the sign.
+  if (claim.value?.startsWith("-") !== source.value?.startsWith("-")) return null;
+  if (minus.test(claim.text) !== minus.test(source.text)) return null;
   const at = toUtf16(report);
   return report.slice(0, at(claim.span[0])) + source.text + report.slice(at(claim.span[1]));
 }

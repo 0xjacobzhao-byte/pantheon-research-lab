@@ -70,6 +70,8 @@ _ANNUAL = {
     "price to earnings", "price to sales", "EV/EBITDA", "net debt to EBITDA",
     "dividend yield",
 }  # fmt: skip
+# Findings for these name the date of each input.
+_DATED = _ANNUAL | {"price to book", "market cap", "fully diluted value"}
 _SYMBOLS = {"ratio": "÷", "multiple": "÷", "difference": "−", "product": "×"}
 _CORRECTION = re.compile(
     r"\b(?:restated?|restatement|withdrawn|withdrew|corrected|correction|erratum"
@@ -236,13 +238,16 @@ def _values(claim, source):
             "cannot be checked.",
             notes,
         )
-    if claim.approx and b and gap <= abs(b) * ROUNDING:
-        return "review", "The claim is approximate and close to the source.", notes
+    if (claim.approx or source.approx) and b and gap <= abs(b) * ROUNDING:
+        side = "claim" if claim.approx else "source"
+        return "review", f"The {side} is approximate, and the figures are close.", notes
     return "discrepancy", _hint(a, b, claim.unit), notes
 
 
 def _bounds(fact):
     half = fact.step / 2
+    if fact.approx:
+        half = max(half, abs(fact.value) * ROUNDING)
     return fact.value - half, fact.value + half
 
 
@@ -254,7 +259,7 @@ def _judge(claim, value, low, high, unit, steps):
     if low <= claim.value + half and claim.value - half <= high:
         return (
             "review",
-            "Within the rounding of the source figures, but not equal to the result.",
+            "Within the precision of the source figures, but not equal to the result.",
             steps,
         )
     # Compare at the precision the claim uses.
@@ -422,6 +427,12 @@ def _formula(claim, facts):
                 "",
                 used,
             )
+        # Market prices and share counts change, so their dates must not conflict.
+        dates = {f.period for f in used if METRICS[f.metric][0] in {"point", "count"}}
+        if period_shape(claim.period)[0] == "date" and dates - {claim.period}:
+            return "review", f"Not every input is dated {claim.period}.", "", used
+        if len(dates - {""}) > 1:
+            return "review", "The inputs are from different dates.", "", used
         years = [int(y) for f in used for y in re.findall(r"20\d\d", f.period)[:1]]
         if len(years) == 2 and not 0 <= max(years) - min(years) <= 1:
             return "period_mismatch", "The inputs are years apart.", "", used
@@ -640,7 +651,7 @@ def _check(claim, facts):
     if derived:
         status, reason, steps, used = derived
         notes = []
-        if used and claim.metric in _ANNUAL | {"price to book"}:
+        if used and claim.metric in _DATED:
             dated = ", ".join(f"{f.metric} {f.period or 'undated'}" for f in used)
             notes.append(f"Inputs: {dated}.")
         if status == "match" and claim.trend:
@@ -887,9 +898,17 @@ def _verify(source, report, subject):
                 "The figures agree, but the source mentions a correction: "
                 f"“{warning.group()}”."
             )
-        if status == "match" and not claim.approx and fact and fact.approx:
+        if (
+            status == "match"
+            and not claim.approx
+            and any(f.approx for f in ([fact] if fact else used))
+        ):
             status = "review"
-            reason = "The source figure is approximate. The claim states it as exact."
+            reason = (
+                "The source figure is approximate. The claim states it as exact."
+                if fact
+                else "A source figure is approximate. The claim states an exact result."
+            )
         if any(f.problem == EARLIER for f in used):
             notes.append("The source does not name the earlier period.")
         read_as = {

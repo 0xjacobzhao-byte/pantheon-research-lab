@@ -124,6 +124,12 @@ describe("marks", () => {
 
   it("offers a replacement only when both texts use one notation", () => {
     expect(withSourceFigure(saved.chinese.findings[0], "x")).toBeNull();
+    const [finding] = saved.digits.findings.filter((f) => f.status === "discrepancy");
+    const report = "Aster Works' FY2025 revenue grew 21.3%";
+    expect(withSourceFigure(finding, report)).toContain("12.3%");
+    // A figure that is negative only in words, such as a loss, cannot be copied over.
+    const loss = { ...finding, source: { ...finding.source!, value: `-${finding.source!.value}` } };
+    expect(withSourceFigure(loss, report)).toBeNull();
   });
 });
 
