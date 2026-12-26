@@ -1,4 +1,5 @@
-"""Read financial figures from short prose, in English and simplified Chinese.
+"""Read financial figures from English and simplified Chinese prose and simple
+Markdown source tables.
 
 `read` turns text into facts: a metric, a signed value, a unit and a period. It
 never guesses. Wording it does not know is kept beside the figure as `scope`, so
@@ -464,7 +465,7 @@ class Fact:
     unit: str
     currency: str = ""
     period: str = ""
-    period_from: str = ""  # "stated", "implied" or "only"
+    period_from: str = ""  # "stated", "implied", "only", "heading" or "column"
     basis: str = ""
     trend: int = 0
     prior: bool = False
@@ -1400,6 +1401,254 @@ def _known(name):
     return _PERIOD.match(name) or any(p.match(name) for p, _, _ in _METRIC_RE)
 
 
+# A deliberately small Markdown table grammar. It is not a general-purpose
+# Markdown parser: escaped pipes, inline markup and merged cells stay unread.
+_PIPE = re.compile(r"\|")
+_TABLE_RULE = re.compile(r":?-{3,}:?")
+_TABLE_UNIT = re.compile(
+    rf"(?P<currency>{_CODES})\s+(?P<scale>units?|thousands?|millions?|"
+    r"billions?|trillions?|mn|bn|tn|mm)",
+    re.IGNORECASE,
+)
+_TABLE_NUMBER = re.compile(
+    r"(?:[+\-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+    r"|\((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\))",
+    re.ASCII,
+)
+_TABLE_NOTE = re.compile(r"\s*(?:notes?\b|footnotes?\b|\*|\[\d+\])", re.I)
+_FENCE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})(.*)$")
+_TABLE_QUALIFIER = re.compile(
+    r"\b(?:not|only|adjusted|preliminary|provisional|unaudited|restated|estimate[sd]?)\b",
+    re.I,
+)
+_TABLE_INTRO = re.compile(
+    r"\s+(?:reported|published|announced) (?:its |the )?(?:financial )?"
+    r"(?:results|figures)\.?$",
+    re.I,
+)
+
+
+def _cells(text, start, end):
+    """Return trimmed cell spans, excluding optional outside pipes."""
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    if text[start : start + 1] == "|":
+        start += 1
+    if text[end - 1 : end] == "|":
+        end -= 1
+    cuts = [start - 1, *(m.start() for m in _PIPE.finditer(text, start, end)), end]
+    spans = []
+    for a, b in zip(cuts, cuts[1:]):
+        a += 1
+        while a < b and text[a].isspace():
+            a += 1
+        while b > a and text[b - 1].isspace():
+            b -= 1
+        spans.append((a, b))
+    return spans
+
+
+def _reading_blocks(text):
+    """Split actual pipe tables away from prose, preserving original offsets.
+
+    A table owns its adjacent caption, if any. Even unsupported tables are
+    kept together so their headers/numbers cannot be read as stray prose.
+    """
+    if "|" not in text:
+        for a, b in _split(text):
+            yield a, b, None
+        return
+    lines, at, fence = [], 0, ""
+    for line in text.splitlines(keepends=True):
+        end = at + len(line)
+        if mark := _FENCE.match(line.rstrip("\r\n")):
+            if not fence:
+                fence = mark[1]
+            elif mark[1][0] == fence[0] and len(mark[1]) >= len(fence) and not mark[2].strip():
+                fence = ""
+        lines.append((at, end, bool(fence) or line.startswith(("    ", "\t"))))
+        at = end
+    pos = i = 0
+    while i + 1 < len(lines):
+        start, end, fenced = lines[i]
+        a, b, _ = lines[i + 1]
+        if "|" not in text[start:end] or "|" not in text[a:b]:
+            i += 1
+            continue
+        rule = _cells(text, a, b)
+        if len(rule) < 2 or not all(_TABLE_RULE.fullmatch(text[x:y]) for x, y in rule):
+            i += 1
+            continue
+        header = _cells(text, start, end)
+        j = i + 2
+        while j < len(lines) and "|" in text[lines[j][0] : lines[j][1]]:
+            j += 1
+        stop = lines[j - 1][1]
+        # A caption can be immediately above the header, with one blank line.
+        caption = ""
+        first = start
+        k = i - 1
+        if k >= 0 and not text[lines[k][0] : lines[k][1]].strip():
+            k -= 1
+        if k >= 0:
+            ca, cb, caption_fenced = lines[k]
+            candidate = text[ca:cb].strip()
+            if (
+                ca >= pos
+                and candidate
+                and len(candidate) <= LONGEST
+                and not caption_fenced
+                and "|" not in candidate
+                and not _FENCE.match(candidate)
+                and candidate[-1] not in ".!?。！？;；"
+            ):
+                first, caption = ca, candidate
+                k -= 1
+        # Keep the nearest preceding context unless it is clearly a neutral
+        # introduction. A table can describe a different subject or a forecast.
+        while k >= 0 and not text[lines[k][0] : lines[k][1]].strip():
+            k -= 1
+        prior = None
+        if k >= 0 and lines[k][0] >= pos:
+            prior = lines[k][:2]
+        for x, y in _split(text[pos:first]):
+            yield pos + x, pos + y, None
+        rows = [(x, y, _cells(text, x, y)) for x, y, _ in lines[i + 2:j]]
+        note = None
+        k = j
+        if k < len(lines) and not text[lines[k][0] : lines[k][1]].strip():
+            k += 1
+        if k < len(lines):
+            x, y, _ = lines[k]
+            body = text[x:y].strip()
+            if (
+                _TABLE_NOTE.match(body)
+                or _CAVEAT.match(body)
+                or _FRAME.search(body)
+                or _FORWARD.search(body)
+                or _TABLE_QUALIFIER.search(body)
+            ):
+                note = (x, y)
+        fenced = fenced or any(f for _, _, f in lines[i + 1:j])
+        yield first, stop, (caption, header, rule, rows, fenced, prior, note)
+        pos, i = stop, j
+    for x, y in _split(text[pos:]):
+        yield pos + x, pos + y, None
+
+
+def _table_label(label):
+    """Separate an explicit currency/scale from a heading, never guess one."""
+    label = label.strip().rstrip(":").strip()
+    tail = re.search(r"\(([^()]*)\)$", label)
+    unit = _TABLE_UNIT.fullmatch(tail[1] if tail else label)
+    if not unit:
+        return label, None
+    currency = unit["currency"].upper()
+    scale = unit["scale"].lower()
+    power = _POWERS.get(scale.removesuffix("s"), 0)
+    return (
+        label[: tail.start()].strip() if tail else "",
+        (_PREFIX.get(currency, currency), power),
+    )
+
+
+def _table_caption(caption, subject):
+    """Only a named subject, periods and neutral headings are understood."""
+    words, unit = _table_label(caption.lstrip("#").strip())
+    if subject and (match := subject.match(words)):
+        words = words[match.end() :].strip()
+    words = _PERIOD.sub("", words)
+    words = re.findall(r"[^\s,:]+", words)
+    return all(_GENERIC.fullmatch(w) for w in words), unit
+
+
+def _neutral_table_intro(text, subject):
+    text = text.strip()
+    if _table_caption(text, subject)[0]:
+        return True
+    name = subject.match(text) if subject else None
+    return bool(name and _TABLE_INTRO.fullmatch(text[name.end():]))
+
+
+def _read_table(text, start, end, table, subject, scope, frame):
+    """Read money levels with explicitly dated columns and one currency/scale."""
+    caption, header, rule, rows, fenced, prior, note = table
+    unread = [(start, end)]
+    if fenced or len(header) != len(rule) or not rows:
+        return [], unread
+    # The whole table is declined if a label could instead be a subheading.
+    # This avoids mistaking a subtotal/segment/forecast for the company's figure.
+    if any(mark in text[start:end] for mark in ("\\", "`", "<", ">")):
+        return [], unread
+    valid, title_unit = _table_caption(caption, subject)
+    label, header_unit = _table_label(text[slice(*header[0])])
+    if not valid or label.lower() not in {
+        "", "item", "measure", "metric", "line item", "account"
+    }:
+        return [], unread
+
+    columns = []
+    for cell in header[1:]:
+        label, column_unit = _table_label(text[slice(*cell)])
+        period = _PERIOD.fullmatch(label)
+        units = {u for u in (title_unit, header_unit, column_unit) if u is not None}
+        if not period or not re.search(r"\d{4}", label) or len(units) != 1:
+            return [], unread
+        period = _period(period)
+        if period_shape(period)[0] not in {"year", "quarter", "half", "partial"}:
+            return [], unread
+        columns.append((period, *units.pop()))
+    if len({p for p, _, _ in columns}) != len(columns):
+        return [], unread
+
+    frames = [s for s in (frame, note) if s is not None]
+    if prior and not _neutral_table_intro(text[slice(*prior)], subject):
+        frames.append(prior)
+    seen = set()
+    facts, gaps = [], []
+    for a, b, cells in rows:
+        if len(cells) != len(header):
+            return [], unread
+        label = text[slice(*cells[0])]
+        metric = next(
+            (
+                name for pattern, name, sign in _METRIC_RE
+                if sign == 1 and METRICS[name][0] == "money" and pattern.fullmatch(label)
+            ),
+            None,
+        )
+        if not metric or metric in seen:
+            return [], unread
+        seen.add(metric)
+        for span, (period, currency, power) in zip(cells[1:], columns):
+            raw = text[slice(*span)]
+            if len(raw) > 48 or not _TABLE_NUMBER.fullmatch(raw):
+                if raw:  # Empty cells have no text to highlight.
+                    gaps.append(span)
+                else:
+                    gaps.append((a, b))
+                continue
+            q = _QUANTITY.fullmatch(raw)
+            if q is None:
+                gaps.append(span)
+                continue
+            value, step, kind, _, problem = _quantity(q)
+            if problem or kind != "number":
+                gaps.append(span)
+                continue
+            facts.append(
+                Fact(
+                    raw, span, (a, b), metric, "level", value.scaleb(power),
+                    step.scaleb(power), "money", currency=currency, period=period,
+                    period_from="column", scope=scope,
+                    frame=list(dict.fromkeys(frames)),
+                )
+            )
+    return facts, gaps
+
+
 def read(text, *, quotes=False, subject=(), exact=False):
     """Extract facts and list all wording that produced none."""
     found = []
@@ -1425,7 +1674,24 @@ def read(text, *, quotes=False, subject=(), exact=False):
     facts, unread, periods, references, passages = [], [], [], [], []
     heads = []  # (rank, words) of the headings and list items above
     frame, previous, default, shifted, last_end = None, None, "", False, 0
-    for start, end in _split(masked):
+    for start, end, table in _reading_blocks(masked):
+        if table is not None:
+            passages.append((start, end))
+            while heads and heads[-1][0] >= _LIST - 1:
+                heads.pop()
+            new, gaps = [], [(start, end)]
+            if not quotes:  # Only source tables are supported; report tables need review.
+                new, gaps = _read_table(
+                    masked, start, end, table, who,
+                    tuple(w for _, words in heads for w in words), frame,
+                )
+            facts += new
+            unread += gaps
+            periods += [(period, start, False) for period in sorted({f.period for f in new})]
+            previous, last_end = (start, end), end
+            default, shifted = "", True
+            frame = None
+            continue
         bullet = _BULLET.match(masked, start, end)
         depth = _depth(masked, start)
         start = bullet.end() if bullet else start
@@ -1450,7 +1716,8 @@ def read(text, *, quotes=False, subject=(), exact=False):
         while heads and heads[-1][0] >= (_LIST + depth if bullet else _LIST - 1):
             heads.pop()
         new, gaps, stated = _parse(
-            masked, start, end, who, facts[-1] if facts else None
+            masked, start, end, who,
+            facts[-1] if facts and facts[-1].period_from != "column" else None,
         )
         title = ""
         if not new:

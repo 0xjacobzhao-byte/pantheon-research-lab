@@ -319,14 +319,15 @@ export function Playground() {
             <p>
               Stated figures for common measures such as revenue, margins, cash flow and dividends. It reads
               currency, scale, period and percentage points, recalculates 20 standard ratios and totals, and
-              compares quotations word for word.
+              compares quotations word for word. It also reads monetary figures from simple Markdown source
+              tables with explicit currency, scale and period.
             </p>
           </div>
           <div>
             <h2>What it cannot</h2>
             <p>
-              Causes, forecasts and advice are listed as not checked. It does not read tables, does not know
-              whether the source is genuine, and leaves unusual wording to you.
+              Causes, forecasts and advice are listed as not checked. It leaves complex or ambiguous tables and report
+              tables to you, does not know whether the source is genuine, and leaves unusual wording to you.
             </p>
           </div>
           <div>

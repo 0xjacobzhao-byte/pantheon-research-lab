@@ -95,6 +95,8 @@ const cjk = /[\u3400-\u9fff]/;
 export function withSourceFigure(finding: Finding, report: string): string | null {
   const { claim, source, status } = finding;
   if (status !== "discrepancy" || !source || claim.unit !== source.unit) return null;
+  // A table cell inherits its unit and scale, so copying its digits is unsafe.
+  if (source.period_from === "column") return null;
   if (cjk.test(claim.text) !== cjk.test(source.text)) return null;
   if (claim.text === source.text) return null;
   // "A loss of 20" is negative in words, so its digits alone would lose the sign.
