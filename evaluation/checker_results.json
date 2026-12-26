@@ -37,7 +37,7 @@
  },
  "num-10": {
   "answer": "abstain",
-  "sha256": "f1b5d247780b5a9fe9d244a358b4c8bc03f0bb43e79907122f6af88174845cbc"
+  "sha256": "9e35780dff28816de9289d03b8dbab089a72478e32804cc29d1371f1b7312f9c"
  },
  "num-11": {
   "answer": "abstain",
@@ -101,7 +101,7 @@
  },
  "per-02": {
   "answer": "abstain",
-  "sha256": "0406be1a57641867820e953183450fe4199cc898eeb4d7a9d8b74d076c031924"
+  "sha256": "85c61cdf1d102efe34168d659b783deb15ef30606491151e6a5f2d255c0c3405"
  },
  "per-03": {
   "answer": "abstain",
@@ -189,11 +189,11 @@
  },
  "acc-02": {
   "answer": "abstain",
-  "sha256": "a82bb3ee2057c61238fd3aaea0bca48b5576e76b94ce9008620e96b3a8f94b5a"
+  "sha256": "815a3a5c252216d9d001c864583727a60532c8d2e6f0a183bb9d1b3f96d0c947"
  },
  "acc-03": {
   "answer": "abstain",
-  "sha256": "c5041990198f6956f10d0d95a420359706e0eb633503308fc386a21c17f715e3"
+  "sha256": "086a038d2ee75e14b8eb4a8b17ce9e89f00be259ac20e160417b6056a53ed52f"
  },
  "acc-04": {
   "answer": "contradicted",
@@ -229,7 +229,7 @@
  },
  "acc-12": {
   "answer": "abstain",
-  "sha256": "70f9e63a06186d485da9a7180539dd3c6f2b1e01f7a65e637ed8c52c47a3f643"
+  "sha256": "44fd6caeeef7550e9e9b6a86b92ed63d03a56b2b0fc2f6cfc9da8dd7346d3476"
  },
  "val-01": {
   "answer": "abstain",

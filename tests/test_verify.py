@@ -623,7 +623,7 @@ def test_quotations_are_separate_from_claims():
 
 
 def test_a_name_must_be_a_company_before_it_is_ignored():
-    source = "Aster Works' FY2025 revenue was USD 5 million. Cloud revenue was USD 2 million."
+    source = "Aster Works Ltd's FY2025 revenue was USD 5 million. Cloud revenue was USD 2 million."
     assert verify(source, "FY2025 revenue was USD 5 million.")["outcome"] == "matched"
     assert one(source, "FY2025 revenue was USD 2 million.")["status"] == "discrepancy"
     assert (
@@ -860,8 +860,19 @@ def test_an_approximate_source_settles_only_large_gaps(source, claim, status):
 @pytest.mark.parametrize(
     ("later", "report", "outcome"),
     [
-        ("Net profit was USD 1 million in 2025.", "Revenue was", "matched"),
-        ("It is a segment of Aster Works.", "Revenue was", "unresolved"),
+        ("Net profit was USD 1 million in 2025.", "Revenue was", "unresolved"),
+        ("Group revenue was USD 50 million.", "Revenue was", "discrepancy"),
+        ("Lending added a further USD 45 million.", "Revenue was", "unresolved"),
+        (
+            "Across all operations, revenue was USD 50 million.",
+            "Revenue was",
+            "unresolved",
+        ),
+        (
+            "Net profit was USD 1 million in 2025.",
+            "Digital Brokerage's revenue was",
+            "matched",
+        ),
         (
             "Wealth Management reported revenue of USD 9 million in 2025.",
             "Revenue was",
@@ -882,6 +893,55 @@ def test_a_name_that_may_be_a_segment_is_not_taken_as_the_company(
 
 
 @pytest.mark.parametrize(
+    ("source", "report", "outcome"),
+    [
+        (
+            "Digital Brokerage's 2025 revenue was USD 5 million. Group revenue in 2025 was USD 50 million.",
+            "The group's 2025 revenue was USD 5 million. Digital Brokerage's 2025 revenue was USD 5 million.",
+            "discrepancy",
+        ),
+        (
+            "Tidewell Leasing Ltd reported 2025 revenue of USD 5 million. Tidewell Group reported 2025 revenue of USD 50 million.",
+            "Group revenue in 2025 was USD 5 million.",
+            "unresolved",
+        ),
+        (
+            "Tidewell Leasing Ltd reported 2025 revenue of USD 5 million. It is a subsidiary of Tidewell plc.",
+            "Group revenue in 2025 was USD 5 million.",
+            "unresolved",
+        ),
+        (
+            "青禾物流公司2025年营业收入为6亿元。青禾集团2025年营业收入为34亿元。",
+            "2025年集团营业收入为6亿元。",
+            "unresolved",
+        ),
+        (
+            "Tidewell Leasing Ltd reported 2025 revenue of USD 5 million.",
+            "Revenue in 2025 was USD 5 million.",
+            "matched",
+        ),
+        (
+            "Oskar Freight reported 2025 revenue of USD 5 million.",
+            "Oskar's 2025 revenue was USD 5 million.",
+            "matched",
+        ),
+        (
+            "Oskar Freight reported 2025 revenue of USD 5 million. Net profit was USD 1 million.",
+            "Revenue was USD 5 million in 2025. Oskar Freight had a good year.",
+            "unresolved",
+        ),
+        (
+            "青禾集团2025年营业收入为34亿元。",
+            "2025年集团营业收入为34亿元。",
+            "matched",
+        ),
+    ],
+)
+def test_a_group_figure_is_not_the_figure_of_one_part(source, report, outcome):
+    assert verify(source, report)["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
     ("claim", "status"),
     [
         ("上半年营业收入为30亿元", "review"),
@@ -895,3 +955,12 @@ def test_a_chinese_quarter_without_a_year_is_a_period(claim, status):
     source = "星河制药2024年前三季度实现营业收入45亿元，其中第三季度为15亿元。"
     findings = verify(source, f"星河制药2024年{claim}。")["findings"]
     assert findings[0]["status"] == status
+
+
+def test_playground_examples_show_what_their_names_promise():
+    path = Path(__file__).parents[1] / "frontend/src/playground/examples.json"
+    for example in json.loads(path.read_text(encoding="utf-8")):
+        names = [n.strip() for n in example.get("company", "").split(",") if n.strip()]
+        result = verify(example["source"], example["report"], subject=names)
+        expected = {"clean": "matched", "dividend": "unresolved"}
+        assert result["outcome"] == expected.get(example["id"], "discrepancy")

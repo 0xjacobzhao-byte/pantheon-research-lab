@@ -89,7 +89,7 @@ Arithmetic uses exact decimals. A report may round the source: 3.4 billion match
 
 A few conventions are assumed and shown in `notes`. A bare `$` matches US dollars, and a bare 元 matches renminbi, unless either text names another dollar. A figure without a date is read as the period of the results heading or opening sentence, or of an earlier result when no other period is named. The note then says so.
 
-When a report does not name its company, it is read as being about the company that opens the source. That is not assumed for a name without a legal form, such as Digital Brokerage, if the source mentions segments or reports on another name. The result shows the name used under `subject`. Pass `subject` to settle it.
+When a report does not name its company, it is read as being about the company that opens the source, if that name has a legal form such as Ltd, 公司 or 集团. A name without one, such as Digital Brokerage, may be a segment, so the report has to give it before its first figure. "Group revenue" is taken as that company's own unless the source mentions a parent, a segment or another company. The result shows the name used under `subject`. Pass `subject`, or fill in the company names in the Playground, to settle it.
 
 Market prices and share counts used together must not have different dates. When the source says "about" or "approximately", an exact claim close to it goes to a reader.
 

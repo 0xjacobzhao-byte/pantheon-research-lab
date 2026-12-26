@@ -438,6 +438,7 @@ _ORIGIN = re.compile(
 _WHOLE_GROUP = re.compile(
     r"\b(?:group|company|consolidated|total)\b|集团|公司|合并", re.IGNORECASE
 )
+_GROUP = re.compile(r"\b(?:group|consolidated)\b|集团|合并", re.IGNORECASE)
 _PER_SHARE = re.compile(r"\s*(?:per|a) (?:share|unit)\b", re.IGNORECASE)
 _UNIT_WORDS = {"per", "a", "share", "unit"}
 _EACH = {
@@ -1342,7 +1343,8 @@ def issuer(source, report=""):
     """Return the company that the opening sentence is about, or "".
 
     Only the source can name it. A report about another company must not match.
-    A name without a legal form may be a segment, so it never stands for "group".
+    A name without a legal form may be a segment. It counts only if the report gives
+    it before any figure, and nothing else suggests a group, a parent or another name.
     """
     m = _ISSUER.match(source)
     if not m:
@@ -1350,20 +1352,32 @@ def issuer(source, report=""):
     name = m.group(m.lastgroup).strip()
     if _NOT_ISSUER.search(name) or _PLAIN.match(name) or _known(name):
         return ""
-    sure = m.lastgroup in {"legal", "cn"} or name in report
-    if not sure and (m.lastgroup == "trade" or _WHOLE_GROUP.search(report)):
+    others = _others(source, name)
+    group = _GROUP.search(report.replace(name, "")) and not _GROUP.search(name)
+    parent = _GROUP.search(source.replace(name, "")) or _PART.search(source)
+    if group and (others or parent):
+        return ""  # "Group revenue" may be the parent's.
+    at = report.find(short_name(name, report) or name)
+    before = _PERIOD.sub("", _QUOTED.sub("", report[: max(at, 0)]))
+    named = at >= 0 and not re.search(r"\d", before)
+    if m.lastgroup in {"legal", "cn"}:
+        return name if named or not (others or _ISSUER.match(report)) else ""
+    if not named or others or _GROUP.search(source):
         return ""
-    if not sure and (_PART.search(source) or _others(source, name)):
+    if _GROUP.search(report) or _PART.search(report + source):
         return ""
     return name
 
 
 def _others(source, name):
     """Does a later sentence report on some other name?"""
-    starts = [m.end() for m in re.finditer(r"[.!?;,]\s+(?:and |while )?|\n", source)]
+    starts = [
+        m.end() for m in re.finditer(r"[.!?;,]\s+(?:and |while )?|[\n。；，]", source)
+    ]
     found = (_ISSUER.match(source, at) for at in starts)
     return any(
-        m and m.lastgroup in {"legal", "name"} and not m.group().strip().startswith(name)
+        m and m.lastgroup in {"legal", "name", "cn"}
+        and not m.group().strip().startswith(name)
         and not _known(m.group(m.lastgroup)) and not _PLAIN.match(m.group(m.lastgroup))
         for m in found
     )  # fmt: skip
