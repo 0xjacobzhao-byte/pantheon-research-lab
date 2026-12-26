@@ -1,8 +1,10 @@
 # The Playground
 
-A static page that runs the Python checker inside your browser. It has no server side.
+A static page that runs the Python checker inside your browser. It has no server side. [Open it](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)
 
-## Run it
+[False Alpha](false-alpha.md) is a separate page of the same site. It does not load the Python runtime, and the checker does not load False Alpha.
+
+## Run it yourself
 
 This needs Node.js 20 or later.
 

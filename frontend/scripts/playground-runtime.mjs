@@ -99,6 +99,7 @@ for (const name of RUNTIME) {
 // The licences ask for their full text to travel with the software.
 const licences = [
   ["React and Scheduler", "node_modules/react/LICENSE"],
+  ["NumPy random generation", "licenses/numpy-random.txt"],
   ["Source Serif 4", "node_modules/@fontsource-variable/source-serif-4/LICENSE"],
   ["IBM Plex Sans", "node_modules/@fontsource/ibm-plex-sans/LICENSE"],
   ["Python", "licenses/python.txt"],

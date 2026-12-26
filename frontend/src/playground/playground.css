@@ -94,6 +94,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .bar nav { display: flex; gap: 24px; font-size: 14px; }
 .bar nav a { text-decoration: none; padding: 4px 0; }
 .bar a:hover { text-decoration: underline; }
+.bar nav a[aria-current] { box-shadow: 0 2px #e2b84f; }
 .sheet:has(textarea:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
 .bar :focus-visible { outline-color: #e2b84f; }
 
@@ -317,9 +318,10 @@ footer { padding: 16px max(24px, calc((100vw - 1280px) / 2)) 28px; font-size: 14
 @media (max-width: 760px) {
   main { padding: 20px 16px 0; }
   .bar { padding-inline: 16px; }
-  .bar { gap: 12px; }
+  .bar { flex-wrap: wrap; gap: 2px 12px; padding-block: 10px 8px; }
   .brand { font-size: clamp(14px, 4.3vw, 17px); white-space: nowrap; }
-  .bar nav { gap: 12px; font-size: 13px; white-space: nowrap; }
+  .bar nav { gap: 22px; white-space: nowrap; }
+  .bar nav a { padding: 9px 0 6px; }
   .intro p { font-size: 15px; }
   .tabs button:not(.own) { display: none; }
   .tabs .own { width: 100%; min-height: 44px; margin-top: 10px; font-size: 16px; }

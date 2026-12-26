@@ -2,6 +2,7 @@
 
 - [The checker](verification.md): results, measures, calculations, rounding and limits
 - [The Playground](playground.md): running it, privacy and how it is built
+- [False Alpha](false-alpha.md): the search experiment, its checks, limits and how to repeat it
 - [Evaluation cases](../evaluation/README.md): labels, fields and scoring your own system
 - [Comparing several model responses](response-audits.md): evidence hashes, quotations and `audit_claims`
 - [Skills](../README.md#skills) and their [installation](../README.md#install)

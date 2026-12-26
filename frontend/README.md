@@ -11,7 +11,7 @@ npm run playground:build   # write dist-playground
 npm run playground:preview # serve the build
 ```
 
-Its code is in `src/playground`. See [how it works](../docs/playground.md).
+Its code is in `src/playground`. See [how it works](../docs/playground.md). [False Alpha](../docs/false-alpha.md) is a second page of the same site, in `src/playground/false-alpha`.
 
 ## Older web workspace
 

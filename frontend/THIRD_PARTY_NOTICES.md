@@ -14,6 +14,10 @@ It is distributed with the software below.
   Change: standard library modules that the checker does not use were left out.
 - **React, React DOM and Scheduler**, MIT License.
   Copyright (c) Facebook, Inc. and its affiliates.
+- **NumPy random generation**, BSD 3-Clause License, by the NumPy Developers and Kevin
+  Sheppard, with PCG64 and SeedSequence by Melissa O'Neill and the ziggurat method from
+  Julia, MIT License.
+  Change: the parts that False Alpha uses were rewritten in TypeScript.
 - **Source Serif 4**, SIL Open Font License 1.1.
   Copyright 2014 The Source Serif 4 Project Authors.
 - **IBM Plex Sans**, SIL Open Font License 1.1.

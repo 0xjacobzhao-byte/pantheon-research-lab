@@ -2,6 +2,11 @@
 
 The three Agent Skills have their own versions and are not listed here.
 
+## Unreleased
+
+- False Alpha, a second page beside the Playground: search a simulated market for a winning strategy and see which checks can tell luck from a real edge
+- `examples/false_alpha.py`, the same experiment as one Python file
+
 ## 1.2.0
 
 - `verify` compares every figure and quotation in a report with its source, and lists what it could not check

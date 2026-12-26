@@ -5,7 +5,7 @@
   <p>对照原文核对数字 · 重新计算比率 · 发现被改动的引文</p>
 </div>
 
-[English](README.md) · [试用演示页](#演示页) · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
+[English](README.md) · **[核对研究文本](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)** · **[试用 False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/)** · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
 
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
@@ -16,7 +16,9 @@
 
 ## 演示页
 
-需要 Node.js 20 或更高版本：
+[在浏览器中打开](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)。页面提供十一个示例，也可以粘贴自己的文字。它在页面内运行同一套 Python 代码，不会把你输入的内容发送到任何地方。界面为英文，可核对简体中文正文。
+
+如需在自己的电脑上运行，请安装 Node.js 20 或更高版本：
 
 ```sh
 git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
@@ -25,7 +27,27 @@ npm ci
 npm run playground
 ```
 
-打开 [localhost:5174](http://localhost:5174)。页面提供十一个示例，也可以粘贴自己的文字。它在浏览器内运行同一套 Python 代码，不会把你输入的内容发送到任何地方。界面为英文，可核对简体中文正文。[运行原理与自行部署（英文）](docs/playground.md)
+然后打开 [localhost:5174](http://localhost:5174)。[运行原理与自行部署（英文）](docs/playground.md)
+
+## False Alpha
+
+核对工具检查研究文本是否与原文一致。[False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/) 检查另一类说法：一个回测出色的策略是真的有效，还是只因为试得够多？
+
+<a href="https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/"><picture>
+  <source media="(max-width: 560px)" srcset="assets/false-alpha-mobile.png" />
+  <img src="assets/false-alpha.png" alt="False Alpha 页面。模拟市场中没有任何可发现的规律，测试 1,000 条规则后，胜出者的回测信息比率为 1.12，真实值为 −0.04。四种检验中有两种误判为有效。" />
+</picture></a>
+
+在一个没有任何规律的模拟市场中搜索策略，可以随机尝试，也可以不断从表现最好的规则中学习。随后比较四种检验方法，再看当微弱的真实优势存在时，它们会漏掉多少。数据全部为模拟，计算在浏览器内完成，界面为英文。
+
+同一实验也可用一个简短的 Python 文件运行，需要 numpy：
+
+```sh
+python -m pip install numpy
+python examples/false_alpha.py
+```
+
+[方法、局限与复现方式（英文）](docs/false-alpha.md)
 
 ## Python 工具
 
@@ -150,6 +172,7 @@ npx skills add 0xjacobzhao-byte/pantheon-research-lab --skill equity-valuation-r
 | 示例 | 内容 |
 | --- | --- |
 | [核对模型回答](examples/check_model_answer.py) | 数字与原文不符时退回草稿 |
+| [False Alpha](examples/false_alpha.py) | 在没有规律的市场中搜索策略，看哪些检验会误判 |
 | [比较多份回答](examples/research_audit.py) | 核对多个模型的数字和引文，可用 `--file` 导入自己的数据 |
 | [证据完整性](examples/verify_evidence.py) | 计算证据摘要，发现缺失或过时的材料 |
 | [引文定位](examples/verify_citations.py) | 定位一段引文并还原原文字符 |

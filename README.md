@@ -10,7 +10,7 @@
   <a href="LICENSE">Apache-2.0</a> · Python 3.11+ · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-[Try the Playground](#playground) · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Agent Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
+**[Check a report](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)** · **[Try False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/)** · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Agent Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
 
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
@@ -21,7 +21,9 @@ Give it a source and a text written from that source. It lists each figure that 
 
 ## Playground
 
-With Node.js 20 or later:
+[Open the checker](https://0xjacobzhao-byte.github.io/pantheon-research-lab/) in your browser. There are eleven examples, or paste your own text. It runs the Python package inside the page and sends nothing you type anywhere.
+
+To run it on your own computer, with Node.js 20 or later:
 
 ```sh
 git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
@@ -30,7 +32,27 @@ npm ci
 npm run playground
 ```
 
-Open [localhost:5174](http://localhost:5174). There are eleven examples, or paste your own text. It runs the Python package inside the browser and sends nothing you type anywhere. [How that works, and hosting it yourself](docs/playground.md)
+Then open [localhost:5174](http://localhost:5174). [How it works, and hosting it yourself](docs/playground.md)
+
+## False Alpha
+
+The checker asks whether a report says what its source says. [False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/) asks about another claim: is a winning strategy real, or did someone just test enough of them?
+
+<a href="https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/"><picture>
+  <source media="(max-width: 560px)" srcset="assets/false-alpha-mobile.png" />
+  <img src="assets/false-alpha.png" alt="False Alpha on a simulated market with nothing to find. After 1,000 tries the winner's backtest shows an information ratio of 1.12, and its true value is minus 0.04. One chart shows every rule tested. Another shows the gains stopping in the years that the search never saw. Two of four checks approve the worthless winner." />
+</picture></a>
+
+Search a simulated market with no edge, at random or by learning from the best rules so far. Then compare four checks on the winner, and see what they miss when a weak edge is real. Everything is simulated, and it runs in your browser.
+
+The same experiment is one short Python file. It needs numpy:
+
+```sh
+python -m pip install numpy
+python examples/false_alpha.py
+```
+
+[Method, limits and how to repeat the numbers](docs/false-alpha.md)
 
 ## Python toolkit
 
@@ -155,6 +177,7 @@ The plugin contains the three Skills only. The Python toolkit and the older demo
 | Example | What it shows |
 | --- | --- |
 | [Check a model answer](examples/check_model_answer.py) | Send a draft back when a figure disagrees with its source |
+| [False Alpha](examples/false_alpha.py) | Search markets with no edge for a winning rule, and see which checks accept it |
 | [Compare several responses](examples/research_audit.py) | Audit figures and quotations across models. Accepts your own bundle with `--file` |
 | [Evidence integrity](examples/verify_evidence.py) | Hash evidence and spot missing or old inputs |
 | [Citation binding](examples/verify_citations.py) | Locate one quotation and recover the original characters |
