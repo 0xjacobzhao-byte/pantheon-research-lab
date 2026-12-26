@@ -47,7 +47,7 @@ python -m pip install numpy
 python examples/false_alpha.py
 ```
 
-[方法、局限与复现方式（英文）](docs/false-alpha.md)
+[方法、局限与复现方式（英文）](docs/false-alpha.md) · [完整研究（英文）](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md)
 
 ## Python 工具
 

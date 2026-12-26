@@ -52,7 +52,7 @@ python -m pip install numpy
 python examples/false_alpha.py
 ```
 
-[Method, limits and how to repeat the numbers](docs/false-alpha.md)
+[Method, limits and how to repeat the numbers](docs/false-alpha.md) · [The full study](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md)
 
 ## Python toolkit
 

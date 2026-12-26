@@ -19,6 +19,8 @@ import { runMany, runOne } from "./runner";
 
 const REPO = "https://github.com/0xjacobzhao-byte/pantheon-research-lab";
 const DEMO = `${REPO}/blob/main/examples/false_alpha.py`;
+const STUDY =
+  "https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md";
 const BATCH = 40;
 const SEARCHES: Search[] = ["adaptive", "random"];
 
@@ -161,6 +163,9 @@ export function FalseAlpha() {
             <p>
               A thousand unrelated guesses and a thousand steps uphill are both a thousand tries. The steps start from
               earlier lucky results, so they climb much higher. The count cannot tell the two apart.
+            </p>
+            <p>
+              <a href={STUDY}>Read the full study</a>, which has more markets and more checks.
             </p>
           </div>
           <div>

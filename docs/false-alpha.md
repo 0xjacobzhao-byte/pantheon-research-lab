@@ -55,7 +55,11 @@ The first command takes a few seconds and the last under a minute. It prints how
 - Change the search and the numbers change, above all for the count of tries.
 - The simulated returns have no trends, crashes or changing volatility, and the edge never fades. Real markets have all of these.
 - "True edge" means a true value above zero, however small.
-- This is a teaching version with its own small setup. It does not reproduce any larger study.
+- This is a teaching version, with fewer markets, fewer replays and fewer checks than the full study. It is not a reproduction of it.
+
+## The full study
+
+[How to find a winning trading strategy in a market with no alpha](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md) reports the larger experiment. In simulated markets with no edge, a search that learned from its own backtests had a worthless rule approved in 96% of markets by the usual correction for the number of tries. A random search with the same number of tries: 2.5%. Those are the study's numbers. The page and the Python file calculate their own.
 
 ## Privacy and speed
 
