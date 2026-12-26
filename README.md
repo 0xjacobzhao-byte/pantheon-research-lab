@@ -21,13 +21,16 @@ Give it a source and a text written from that source. It lists each figure that 
 
 ## Playground
 
-Download `pantheon-playground.zip` from the [latest release](https://github.com/0xjacobzhao-byte/pantheon-research-lab/releases/latest), unzip it, and run this in the unzipped folder:
+With Node.js 20 or later:
 
 ```sh
-python3 -m http.server 8000
+git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
+cd pantheon-research-lab/frontend
+npm ci
+npm run playground
 ```
 
-Open [localhost:8000](http://localhost:8000). There are eleven examples, or paste your own text. It runs the Python package inside the browser and sends nothing you type anywhere. [How that works, and building it yourself](docs/playground.md)
+Open [localhost:5174](http://localhost:5174). There are eleven examples, or paste your own text. It runs the Python package inside the browser and sends nothing you type anywhere. [How that works, and hosting it yourself](docs/playground.md)
 
 ## Python toolkit
 

@@ -4,15 +4,7 @@ A static page that runs the Python checker inside your browser. It has no server
 
 ## Run it
 
-**From a release.** Download `pantheon-playground.zip` from the [latest release](https://github.com/0xjacobzhao-byte/pantheon-research-lab/releases/latest), unzip it, and start any static file server in that folder:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open [localhost:8000](http://localhost:8000). Opening `index.html` directly does not work, because browsers do not load the Python runtime from `file:` addresses.
-
-**From source.** This needs Node.js 20 or later.
+This needs Node.js 20 or later.
 
 ```sh
 cd frontend
@@ -20,7 +12,15 @@ npm ci
 npm run playground
 ```
 
-`npm run playground:build` writes the static site to `frontend/dist-playground`. It works from any folder on a web server, and needs no special headers.
+Then open [localhost:5174](http://localhost:5174).
+
+`npm run playground:build` writes the static site to `frontend/dist-playground`. It works from any folder on a web server, and needs no special headers. To serve it on your own computer, run this in that folder and open [localhost:8000](http://localhost:8000):
+
+```sh
+python3 -m http.server 8000
+```
+
+Opening `index.html` directly does not work, because browsers do not load the Python runtime from `file:` addresses.
 
 ## Privacy
 
