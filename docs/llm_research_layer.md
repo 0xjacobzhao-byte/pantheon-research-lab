@@ -1,5 +1,7 @@
 # Deterministic + Multi-Model AI Layer
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Pantheon draws a strict boundary between **deterministic computation** and **LLM
 interpretation**. The deterministic layer is the record of truth; the LLM layer
 is the interpreter. They are not interchangeable, and the LLM never generates a

@@ -1,5 +1,7 @@
 """Locate a unique literal quotation, allowing whitespace variation."""
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 

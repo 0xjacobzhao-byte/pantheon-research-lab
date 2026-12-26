@@ -1,5 +1,7 @@
 # Security & Sanitization
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 How this public BUIDL_QUESTS repository is kept safe to publish and honest to
 judges.
 

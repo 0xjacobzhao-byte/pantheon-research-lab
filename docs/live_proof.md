@@ -1,5 +1,7 @@
 # Live Proof — Alibaba Cloud + Qwen
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 This document ties the sanitized code in this repo to a **live Alibaba Cloud
 deployment** so judges can verify the integration end-to-end, not just read code.
 

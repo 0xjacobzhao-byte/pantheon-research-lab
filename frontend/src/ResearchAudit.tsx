@@ -8,6 +8,7 @@ interface Finding {
   status: string;
   reason: string;
   in_quote: boolean;
+  source_unread?: string[];
 }
 
 interface Result {
@@ -19,6 +20,7 @@ interface Result {
     audits: Record<string, {
       citation: { status: string; span?: number[] };
       findings: Finding[];
+      coverage?: { unresolved: { text: string }[]; note: string };
     }>;
     disagreement_matrix: { factor: string; verdicts: Record<string, string> }[];
     missing_evidence: { all_missing_evidence: string[] };
@@ -53,9 +55,10 @@ export default function ResearchAudit() {
 
   const { evidence, responses, report } = data;
   const response = responses[index];
-  const { citation, findings } = report.audits[response.provider];
+  const { citation, findings, coverage } = report.audits[response.provider];
   const verified = report.evidence_status === "recomputed";
   const anchored = citation.status === "anchored";
+  const unread = coverage?.unresolved ?? [];
   const differences = findings.filter(f => f.status !== "match");
 
   return <article className="audit">
@@ -96,7 +99,7 @@ export default function ResearchAudit() {
         </div>
       </div>
       <div className="checks" aria-live="polite">
-        <h3>Figure checks <span>{differences.length} {differences.length === 1 ? "discrepancy" : "discrepancies"} · {response.provider}</span></h3>
+        <h3>Figure checks <span>{differences.length} {differences.length === 1 ? "discrepancy" : "discrepancies"}{unread.length > 0 && ` · ${unread.length} not checked`} · {response.provider}</span></h3>
         <table>
           <thead><tr><th>Metric</th><th>Source</th><th>Claim</th><th>Finding</th></tr></thead>
           <tbody>{findings.map(f => <tr key={f.metric}>
@@ -104,10 +107,15 @@ export default function ResearchAudit() {
             <td className={f.status === "match" ? "" : "issue"}>{f.claim}</td>
             <td><details>
               <summary className={f.status === "match" ? "" : "issue"}>{f.status}</summary>
-              {f.reason} {f.in_quote ? "Source figure in quote." : "No linked quote."}
+              {f.reason} {f.source_unread?.length ? `Source also says: ${f.source_unread.join("; ")}. ` : ""}
+              {f.in_quote ? "Source figure in quote." : "No linked quote."}
             </details></td>
           </tr>)}</tbody>
         </table>
+        {unread.length > 0 && <div role="note">
+          <p className="issue">{coverage?.note}</p>
+          <ul>{unread.map((gap, i) => <li key={i}>{gap.text}</li>)}</ul>
+        </div>}
       </div>
     </section>
     <section className="conclusions">
@@ -125,6 +133,8 @@ export default function ResearchAudit() {
           const audit = report.audits[provider];
           const issues = audit.findings.filter(f => f.status !== "match").map(f => f.metric);
           if (audit.citation.status !== "anchored") issues.push("citation");
+          if (audit.findings.some(f => f.source_unread?.length)) issues.push("source wording");
+          if (audit.coverage?.unresolved.length) issues.push("unchecked text");
           return issues.length > 0 && <button key={provider} onClick={() => select(i)}>
             {provider} · check {issues.join(", ")}
           </button>;

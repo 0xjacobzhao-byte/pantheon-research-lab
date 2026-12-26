@@ -1,5 +1,7 @@
 # Signal and Delivery Layer
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Pantheon distributes research through two complementary mechanisms, kept
 architecturally distinct because they optimize for different properties. Both
 pass through a **human-review gate**, and neither executes a trade.

@@ -1,5 +1,7 @@
 # Deployment Architecture
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Pantheon runs on **one code source, several deployment substrates**, with exactly
 one canonical production writer. This document describes the deployment model,
 environment roles, write/scheduler safety, provider-model proofs, version

@@ -1,5 +1,7 @@
 # Project Story — Pantheon Research
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## Why Pantheon Research was created
 
 Serious investment research is fragmented. A single view on one asset requires

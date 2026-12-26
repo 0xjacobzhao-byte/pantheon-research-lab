@@ -1,5 +1,7 @@
 # Qwen Coverage Report
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 > **Coverage state: WITHHELD (production) · VERIFIED (public demo).**
 > Full production universe counts are withheld from the public repo. The repo
 > demonstrates the mechanism with bundled redacted traces and sample evidence

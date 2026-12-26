@@ -1,5 +1,7 @@
 # Demo Script
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Three timed walkthroughs of the public Pantheon Research slice. Everything runs
 **offline with no API keys**.
 

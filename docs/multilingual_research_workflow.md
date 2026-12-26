@@ -1,5 +1,7 @@
 # Multilingual Research Workflow
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 > Sanitized skeleton of Pantheon Research's bilingual research workflow.
 > No proprietary prompt library is included. This document illustrates *why*
 > Qwen via Alibaba Cloud Model Studio / DashScope is a natural fit for

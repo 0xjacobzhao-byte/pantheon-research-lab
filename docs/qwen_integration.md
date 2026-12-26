@@ -1,5 +1,7 @@
 # Qwen Cloud Integration
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## Overview
 
 This project integrates with **Qwen Cloud** via Alibaba Cloud's DashScope API in OpenAI-compatible mode. Qwen Cloud serves as one of two LLM providers in the dual-provider qualitative overlay system.

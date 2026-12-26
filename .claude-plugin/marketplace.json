@@ -1,0 +1,15 @@
+{
+  "name": "pantheon-research-lab",
+  "description": "Open Agent Skills for checking financial claims, macro conditions and valuations",
+  "owner": {
+    "name": "Pantheon Research",
+    "url": "https://pantheon-research.com/"
+  },
+  "plugins": [
+    {
+      "name": "pantheon-research-skills",
+      "source": "./skills",
+      "description": "Verify financial claims, analyse macro regimes and review equity valuations"
+    }
+  ]
+}

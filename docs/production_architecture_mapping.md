@@ -1,5 +1,7 @@
 # Production Architecture Mapping
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 This public repo is a **sanitized, reproducible vertical slice** of the private
 production Pantheon Research system. It is deliberately small enough to run from
 scratch in minutes, while faithfully mirroring the real Qwen integration. This

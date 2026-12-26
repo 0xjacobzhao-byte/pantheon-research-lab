@@ -1,5 +1,7 @@
 # Module Snapshots — Full System Scope
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 Pantheon Research is a **multi-asset research operating system**, not a single
 Qwen demo. This public repo ships a **module snapshot grid** so a judge can see
 the whole system's scope and — crucially — its *honest governance state* for each

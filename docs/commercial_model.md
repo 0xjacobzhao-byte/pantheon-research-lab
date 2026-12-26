@@ -1,5 +1,7 @@
 # Commercial Model
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 ## 1. Executive Summary
 
 Pantheon Research monetizes a governed, cross-asset research operating system.

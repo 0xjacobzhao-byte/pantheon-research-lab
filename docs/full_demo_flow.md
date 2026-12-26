@@ -1,5 +1,7 @@
 # Unified Judge Demo Flow
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 One endpoint links every module in a single NVDA-anchored research flow plus a
 BTC cross-asset flow, with a live status for each step:
 

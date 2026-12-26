@@ -1,5 +1,7 @@
 # Alibaba Cloud Deployment Parity
 
+> **Historical, not maintained.** Written for the earlier competition demo. Deployment, server and live-service statements here may no longer be true. See the [current documentation](README.md).
+
 This document states precisely what runs on Alibaba Cloud, so the deployment
 claim can be verified and is not overstated.
 
