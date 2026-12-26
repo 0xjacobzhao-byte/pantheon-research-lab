@@ -114,7 +114,7 @@ First run of the last batch, 191 pairs of ordinary results text in English and C
 | Wrong reports flagged | 37 of 89 |
 | Wrong or unsupported reports confirmed | 0 of 107 |
 
-All other reports were passed to a reader. The zeros are not an accuracy rate. One reviewer wrote these texts, and extra probes after the run found a mistake the batch had missed: a forecast year could be attached to an undated result. That is fixed and tested. The previous batch, written to break the checker, had been wrongly confirmed in 24 of 99 cases before its fixes.
+All other reports were passed to a reader. The zeros are not an accuracy rate. One reviewer wrote these texts, and extra probes after the run found a mistake the batch had missed: a forecast year could be attached to an undated result. That is fixed and tested. The previous batch, written to break the checker, had been wrongly confirmed in 24 of 99 cases before its fixes. A final review found that a segment could be taken for the whole company. The stricter rule for company names confirms fewer correct reports: 204 of the 333 in the stored pairs, down from 221.
 
 This was internal, AI-assisted testing, not an external audit. About 1,000 pairs from this work are in [`tests/data`](../tests/data/verify_pairs.jsonl). The [evaluation cases](../evaluation/README.md) are a separate and harder set.
 

@@ -86,7 +86,7 @@ print(result["unchecked"])  # 没有规则能核对的文字
 | 20 种常用计算，如利润率、自由现金流和市盈率 | 表格、图表和少见的表述 |
 | 引文是否逐字一致 | 引文能证明什么 |
 
-工具用固定规则阅读英文和简体中文正文，因此经常会选择不下结论。在最近一次内部测试中，它确认了 84 份正确文本中的 34 份，查出 89 份错误文本中的 37 份，其余交由人工判断。[测试说明（英文）](docs/verification.md#how-it-was-tested)
+工具用固定规则阅读英文和简体中文正文，因此经常会选择不下结论。在最近一次盲测中，较早的版本确认了 84 份正确文本中的 34 份，查出 89 份错误文本中的 37 份，其余交由人工判断。现在的规则更严格，留给人工的更多。[测试说明（英文）](docs/verification.md#how-it-was-tested)
 
 “一致”只表示措辞和数字与你提供的原文相符，不代表整份研究正确。[AI 金融研究可信吗？（英文）](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md)用一份有错误的回答逐条说明。
 

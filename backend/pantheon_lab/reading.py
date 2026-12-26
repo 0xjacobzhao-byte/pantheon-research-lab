@@ -354,7 +354,8 @@ _NOT_ISSUER = re.compile(
 # Words that say some name in the text is only part of a company.
 _PART = re.compile(
     r"\b(?:segments?|divisions?|subsidiar(?:y|ies)|business (?:units?|lines?)"
-    r"|(?:unit|arm|brand|part) of)\b",
+    r"|(?:unit|arm|brand|part) of|parent|owner|owned by|holding company)\b"
+    r"|母公司|子公司|控股股东|分部",
     re.IGNORECASE,
 )
 # Sentence openers that are capitalized but belong to no name.

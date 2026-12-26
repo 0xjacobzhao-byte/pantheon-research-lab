@@ -911,6 +911,21 @@ def test_a_name_that_may_be_a_segment_is_not_taken_as_the_company(
             "unresolved",
         ),
         (
+            "Quillon Catering Ltd reported 2025 revenue of USD 5 million. Its parent Quillon plc reported 2025 revenue of USD 50 million.",
+            "The group's 2025 revenue was USD 5 million.",
+            "unresolved",
+        ),
+        (
+            "Quillon Catering reported 2025 revenue of USD 5 million. Its parent Quillon plc reported 2025 revenue of USD 50 million.",
+            "Quillon's 2025 revenue was USD 5 million.",
+            "unresolved",
+        ),
+        (
+            "远帆物流公司2025年净利润为2亿元。母公司2025年净利润为15亿元。",
+            "2025年集团净利润为2亿元。",
+            "unresolved",
+        ),
+        (
             "青禾物流公司2025年营业收入为6亿元。青禾集团2025年营业收入为34亿元。",
             "2025年集团营业收入为6亿元。",
             "unresolved",

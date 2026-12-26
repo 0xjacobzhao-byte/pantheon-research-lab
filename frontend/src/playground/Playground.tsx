@@ -271,7 +271,7 @@ export function Playground() {
             {ENGINE[engineState]}
           </span>
           <label className="company">
-            <span>Company names (optional)</span>
+            <span>Company names, if the texts differ or one omits it</span>
             <input
               value={inputs.company}
               placeholder="Aster Works, Aster"

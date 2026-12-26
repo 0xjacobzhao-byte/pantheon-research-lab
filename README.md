@@ -91,7 +91,7 @@ print(result["unchecked"])  # wording no rule could check
 | 20 standard calculations, such as margins, free cash flow and P/E | Tables, charts and unusual wording |
 | Quotations, word for word | What a quotation proves |
 
-It reads English and simplified Chinese prose with fixed rules, so it declines often. In our latest internal test on ordinary results text, it confirmed 34 of 84 correct reports, caught 37 of 89 wrong ones and passed the rest to a reader. [Test details](docs/verification.md#how-it-was-tested)
+It reads English and simplified Chinese prose with fixed rules, so it declines often. In our last blind test on ordinary results text, an earlier build confirmed 34 of 84 correct reports, caught 37 of 89 wrong ones and passed the rest to a reader. The current rules are stricter and decline more. [Test details](docs/verification.md#how-it-was-tested)
 
 A match means the figure and its wording agree with the source you supplied. It is not proof that a report is right. [Can AI financial research be trusted?](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md) works through one flawed answer claim by claim.
 
