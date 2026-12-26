@@ -16,13 +16,16 @@
 
 ## 演示页
 
-从[最新版本](https://github.com/0xjacobzhao-byte/pantheon-research-lab/releases/latest)下载 `pantheon-playground.zip`，解压后在该文件夹内运行：
+需要 Node.js 20 或更高版本：
 
 ```sh
-python3 -m http.server 8000
+git clone https://github.com/0xjacobzhao-byte/pantheon-research-lab.git
+cd pantheon-research-lab/frontend
+npm ci
+npm run playground
 ```
 
-打开 [localhost:8000](http://localhost:8000)。页面提供十一个示例，也可以粘贴自己的文字。它在浏览器内运行同一套 Python 代码，不会把你输入的内容发送到任何地方。界面为英文，可核对简体中文正文。[运行原理与自行构建（英文）](docs/playground.md)
+打开 [localhost:5174](http://localhost:5174)。页面提供十一个示例，也可以粘贴自己的文字。它在浏览器内运行同一套 Python 代码，不会把你输入的内容发送到任何地方。界面为英文，可核对简体中文正文。[运行原理与自行部署（英文）](docs/playground.md)
 
 ## Python 工具
 
