@@ -7,6 +7,8 @@
 
 [English](README.md) · **[核对研究文本](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)** · **[试用 False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/)** · [Python 与命令行](#python-工具) · [评测案例](#评测案例) · [Skills](#skills) · [核验说明（英文）](docs/verification.md) · [参与贡献](#参与贡献)
 
+**[Pantheon 公开研究](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/README.md)** · [全部 30 篇英文文章](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/README.md#the-notes) · [如何核验 AI 研报](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md) · [为什么回测可能靠运气胜出](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md)
+
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
   <img src="assets/playground.png" alt="演示页对照原文与研究文本。研究写营收增长 21.3%，原文为 12.3%，该数字被标为不符，其余三个数字一致。" />
