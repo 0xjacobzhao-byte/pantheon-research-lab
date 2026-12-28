@@ -214,6 +214,33 @@ _QUANTITY = re.compile(
     re.IGNORECASE,
 )
 
+# Chinese growth wording: 一成 is 10%, 两成半 is 25%, 翻了一番 doubled, 减半 halved.
+_CN_NUMBERS = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6,
+               "七": 7, "八": 8, "九": 9, "十": 10}  # fmt: skip
+_CN_CHENG = re.compile(
+    rf"(?:[一二两三四五六七八九]成半?|十成|(?<!成)半成)(?=左右|(?![{_CJK}]))"
+)
+_CN_DOUBLE = re.compile(rf"翻(?:了)?(?:一番|番|倍)(?=[至到]|(?![{_CJK}]))")
+_CN_HALVE = re.compile(rf"减半(?=[至到]|(?![{_CJK}]))")
+
+
+@dataclass(frozen=True)
+class _Growth:
+    """A percentage written as a Chinese growth phrase."""
+
+    value: Decimal
+    direction: int = 0  # 0 for 成, 1 for doubled, -1 for halved
+    step: Decimal = Decimal(1)
+    unit: str = "percent"
+
+
+def _cheng(word):
+    if word == "半成":
+        return Decimal(5)
+    half = word.endswith("半")
+    return Decimal(_CN_NUMBERS[word[0]] * 10 + (5 if half else 0))
+
+
 _MONTHS = {
     m: i
     for i, m in enumerate(
@@ -615,6 +642,8 @@ def earlier(period, basis="yoy"):
 
 def _quantity(m):
     """Return (value, step, unit, currency, problem) for one written number."""
+    if isinstance(m, _Growth):
+        return m.value, m.step, m.unit, "", ""
     g = m.groupdict()
     digits = g["num"].replace(",", "")
     unit = (g["unit"] or g["short"] or g["cjk"] or g["pct"] or "").lower()
@@ -686,6 +715,8 @@ def _footnote(text, start, at, out):
 
 
 def _bare(m):
+    if isinstance(m, _Growth):
+        return False
     return not any(
         m[k] for k in ("cur", "unit", "short", "cjk", "pct", "after", "count")
     )
@@ -746,6 +777,16 @@ def _tokens(text, start, end, subject):
                 found.data = again
             if found and before and (before.isalnum() and before.isascii()):
                 found = None
+        if not found:
+            growth = None
+            if m := _CN_CHENG.match(text, at, end):
+                growth = _Growth(_cheng(m.group()))
+            elif m := _CN_DOUBLE.match(text, at, end):
+                growth = _Growth(Decimal(100), 1)
+            elif m := _CN_HALVE.match(text, at, end):
+                growth = _Growth(Decimal(50), -1)
+            if growth:
+                found = Token("figure", at, m.end(), m.group(), growth)
         if not found:
             for pattern, name, sign in _METRIC_RE:
                 if m := pattern.match(text, at, end):
@@ -1052,6 +1093,14 @@ def _parse(text, start, end, subject, carried=None):
             role, sign, trend, prior, trouble, words_used = _role(
                 context, post, unit, i + 1 == len(figures)
             )
+            growth = fig.data if isinstance(fig.data, _Growth) else None
+            if growth and growth.direction:
+                turns = {t.data for t in context if t.kind == "dir"}
+                if turns and turns != {growth.direction}:
+                    trouble = trouble or "Two directions are given for one figure."
+                elif any(t.kind == "noun" for t in context):
+                    trouble = trouble or "This is a change in a growth rate."
+                role, sign, trend, prior = "change", growth.direction, 0, False
             used += words_used
             if any(t.kind == "bound" for t in pre) or _BOUNDED.match(
                 text[fig.end : end]
@@ -1074,7 +1123,7 @@ def _parse(text, start, end, subject, carried=None):
                     trouble = trouble or "The direction of “improved” is not clear."
                 elif loss < 0 and not better:
                     trend = -trend  # A wider loss is a lower result.
-            signed = fig.data["sign"] and fig.data["sign"].strip()
+            signed = "" if growth else fig.data["sign"] and fig.data["sign"].strip()
             if role == "level" and signed and not prior and clause and not own:
                 if unit == "points" or (unit == "percent" and kind != "rate"):
                     role = "change"  # "(+7.8% YoY)" after an amount

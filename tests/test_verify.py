@@ -972,6 +972,100 @@ def test_a_chinese_quarter_without_a_year_is_a_period(claim, status):
     assert findings[0]["status"] == status
 
 
+@pytest.mark.parametrize(
+    ("source", "report", "outcome"),
+    [
+        ("2025年营业收入同比增长一成。", "2025年营业收入同比增长10%。", "matched"),
+        ("2025年营业收入同比增长一成。", "2025年营业收入同比增长1%。", "discrepancy"),
+        ("2025年营业收入同比增长一成。", "In 2025, revenue grew 10% year on year.", "matched"),
+        ("2025年营业收入同比增长10%。", "2025年营业收入同比增长一成。", "matched"),
+        ("2025年营业收入同比增长10%。", "2025年营业收入同比增长一成半。", "discrepancy"),
+        ("2025年营业收入同比增长两成半。", "2025年营业收入同比增长25%。", "matched"),
+        ("2025年营业收入同比增长两成半。", "2025年营业收入同比增长20%。", "discrepancy"),
+        ("2025年营业收入同比下降两成半。", "2025年营业收入同比下降25%。", "matched"),
+        ("2025年营业收入同比下降两成半。", "2025年营业收入同比增长25%。", "discrepancy"),
+        ("2025年营业收入同比增长半成。", "2025年营业收入同比增长5%。", "matched"),
+        ("2025年营业收入同比增长一成半。", "2025年营业收入同比增长15%。", "matched"),
+        ("2025年营业收入同比翻了一番。", "2025年营业收入同比增长100%。", "matched"),
+        ("2025年营业收入同比翻了一番。", "2025年营业收入同比增长50%。", "discrepancy"),
+        ("2025年营业收入同比增长100%。", "2025年营业收入同比翻了一番。", "matched"),
+        ("2025年营业收入同比增长100%。", "2025年营业收入同比翻倍。", "matched"),
+        ("2025年营业收入同比增长100%。", "2025年营业收入同比翻番。", "matched"),
+        ("2025年净利润同比减半。", "2025年净利润同比下降50%。", "matched"),
+        ("2025年净利润同比减半。", "2025年净利润同比下降40%。", "discrepancy"),
+        ("2025年净利润同比减半。", "2025年净利润同比增长50%。", "discrepancy"),
+        ("2025年净利润同比下降50%。", "2025年净利润同比减半。", "matched"),
+    ],
+)
+def test_chinese_growth_wording(source, report, outcome):
+    assert verify(source, report)["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
+    ("source", "report", "outcome"),
+    [
+        (
+            "2025年营业收入为10亿元，2024年为5亿元。",
+            "2025年营业收入同比翻了一番。",
+            "matched",
+        ),
+        (
+            "2025年营业收入为5.5亿元，2024年为5亿元。",
+            "2025年营业收入同比增长一成。",
+            "matched",
+        ),
+        (
+            "2025年营业收入为10亿元，2024年为5亿元。",
+            "2025年营业收入同比增长一成。",
+            "discrepancy",
+        ),
+        (
+            "2025年净利润为4亿元，2024年为8亿元。",
+            "2025年净利润同比减半。",
+            "matched",
+        ),
+        (
+            "2025年净利润为4亿元，2024年为8亿元。",
+            "2025年净利润同比下降25%。",
+            "discrepancy",
+        ),
+    ],
+)
+def test_chinese_growth_wording_from_source_figures(source, report, outcome):
+    assert verify(source, report)["outcome"] == outcome
+
+
+@pytest.mark.parametrize(
+    ("text", "report"),
+    [
+        ("2025年营业收入同比增长两倍。", "2025年营业收入同比增长200%。"),
+        ("2025年营业收入同比增长200%。", "2025年营业收入同比增长两倍。"),
+        ("2025年营业收入增长到两倍。", "2025年营业收入同比增长100%。"),
+        ("2025年营业收入同比增长一成多。", "2025年营业收入同比增长10%。"),
+        ("2025年营业收入同比增长一成不变。", "2025年营业收入同比增长10%。"),
+    ],
+)
+def test_chinese_growth_wording_not_read_yet(text, report):
+    assert verify(text, report)["outcome"] == "unresolved"
+
+
+def test_cheng_is_not_read_inside_another_word():
+    (fact,) = read("2025年半成品存货为5亿元。").facts
+    assert (fact.metric, fact.role, fact.value, fact.unit) == (
+        "",
+        "level",
+        500_000_000,
+        "money",
+    )
+    (rate,) = read("2025年毛利率为一成。").facts
+    assert (rate.metric, rate.role, rate.value, rate.unit) == (
+        "gross margin",
+        "level",
+        10,
+        "percent",
+    )
+
+
 def test_playground_examples_show_what_their_names_promise():
     path = Path(__file__).parents[1] / "frontend/src/playground/examples.json"
     for example in json.loads(path.read_text(encoding="utf-8")):
