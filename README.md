@@ -12,6 +12,8 @@
 
 **[Check a report](https://0xjacobzhao-byte.github.io/pantheon-research-lab/)** · **[Try False Alpha](https://0xjacobzhao-byte.github.io/pantheon-research-lab/false-alpha/)** · [Python and command line](#python-toolkit) · [Evaluation cases](#evaluation-cases) · [Agent Skills](#skills) · [Documentation](docs/verification.md) · [Contributing](CONTRIBUTING.md)
 
+**[Pantheon Open Research](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/README.md)** · [Browse all 30 notes](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/README.md#the-notes) · [Verify an AI report](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/how-to-verify-ai-financial-research.md) · [Why backtests win by luck](https://github.com/0xjacobzhao-byte/pantheon-research-overview/blob/main/docs/research/winning-strategy-no-alpha.md)
+
 <picture>
   <source media="(max-width: 560px)" srcset="assets/playground-mobile.png" />
   <img src="assets/playground.png" alt="The Playground compares a source with a report. The report says revenue grew 21.3%, the source says 12.3%. That figure is marked as a disagreement, and the other three figures match." />
