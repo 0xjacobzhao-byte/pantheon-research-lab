@@ -112,7 +112,8 @@ print(result["unchecked"])  # wording no rule could check
 | --- | --- |
 | Amounts, rates and per-share figures, with currency, scale, sign and period | Whether the source itself is right |
 | Percent against percentage points | Causes, forecasts, advice and tone |
-| 20 standard calculations, such as margins, free cash flow and P/E | Tables, charts and unusual wording |
+| 20 standard calculations, such as margins, free cash flow and P/E | Charts, complex tables and unusual wording |
+| Monetary figures in simple Markdown source tables with explicit period, currency and scale | Tables in the report, or ambiguous table headings |
 | Quotations, word for word | What a quotation proves |
 
 It reads English and simplified Chinese prose with fixed rules, so it declines often. In our last blind test on ordinary results text, an earlier build confirmed 34 of 84 correct reports, caught 37 of 89 wrong ones and passed the rest to a reader. The current rules are stricter and decline more. [Test details](docs/verification.md#how-it-was-tested)

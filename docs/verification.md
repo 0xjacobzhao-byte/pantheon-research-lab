@@ -58,7 +58,26 @@ English and simplified Chinese prose, with these measures:
 
 It handles thousands to trillions, 万 and 亿, major currencies, percent, percentage points, basis points, accounting brackets, and calendar, fiscal, quarterly and dated periods. For any other measure, it compares figures only when both texts use the same words.
 
-It does not read tables, charts, footnotes or images.
+The source can also contain a simple Markdown table: known monetary measures in
+rows, explicit reporting periods in columns, and a currency code and scale in
+the adjacent caption or the headers. For example:
+
+```text
+Aster Works, FY2025 (SGD million)
+| Item | FY2025 | FY2024 |
+| --- | ---: | ---: |
+| Revenue | 340 | 303 |
+```
+
+A report that states Aster Works' FY2025 revenue was SGD 340 million matches the
+cell `340`, whose original character span is the evidence. The result explains
+its inherited currency, scale and period; the Playground does not offer to
+replace a prose figure with the cell's bare digits. A missing or conflicting
+currency/period, qualified or unknown row label, malformed shape, or note that
+may change what a figure covers needs a reader. Missing, non-numeric or marked
+cells remain unread. Table contents never supply a default period to other
+prose. Charts, images, footnotes, report tables and more complex table layouts
+are not interpreted.
 
 ## Calculations
 

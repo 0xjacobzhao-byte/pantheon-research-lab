@@ -49,6 +49,19 @@ describe("the browser runtime", () => {
     }
   });
 
+  it("highlights the source table cell rather than the caption or earlier column", () => {
+    const source = "Aster Works, FY2025 (SGD million)\n| Item | FY2025 | FY2024 |\n| --- | --- | --- |\n| Revenue | 340 | 303 |";
+    const report = "Aster Works' FY2025 revenue was SGD 340 million.";
+    const result = JSON.parse(check(source, report, ""));
+    expect(result.outcome).toBe("matched");
+    const cell = result.findings[0].source;
+    expect(source.slice(...cell.span)).toBe("340");
+    expect(cell.value).toBe("340000000");
+    expect(cell.period_from).toBe("column");
+    const vague = source.replace("SGD million", "$ million");
+    expect(JSON.parse(check(vague, report, "")).outcome).toBe("unresolved");
+  });
+
   it("handles odd input", () => {
     for (const text of ["", "   ", "\ud800 5%", "😀 Revenue was USD 5 million in FY2025.", "<img src=x onerror=alert(1)>"]) {
       expect(JSON.parse(check(text, text, ""))).toHaveProperty("outcome");

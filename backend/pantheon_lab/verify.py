@@ -911,6 +911,13 @@ def _verify(source, report, subject):
             )
         if any(f.problem == EARLIER for f in used):
             notes.append("The source does not name the earlier period.")
+        for cell in ([fact] if fact else used):
+            if cell.period_from == "column":
+                amount = format(cell.value.normalize(), "f")
+                notes.append(
+                    f"Table cell “{cell.text}” reads as {cell.currency} {amount} "
+                    f"for {cell.period}, using the table's own headers or caption."
+                )
         read_as = {
             name: side.period
             for side, name in ((claim, "report"), (fact, "source"))

@@ -130,6 +130,8 @@ describe("marks", () => {
     // A figure that is negative only in words, such as a loss, cannot be copied over.
     const loss = { ...finding, source: { ...finding.source!, value: `-${finding.source!.value}` } };
     expect(withSourceFigure(loss, report)).toBeNull();
+    const table = { ...finding, source: { ...finding.source!, text: "12.3", period_from: "column" } };
+    expect(withSourceFigure(table, report)).toBeNull();
   });
 });
 
